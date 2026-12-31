@@ -1,8 +1,23 @@
 :root { --fondo: #123f36; --hondo: #0c3029; --claro: #1c5247; --blanco: #fbf8ef; --suave: #b9cdc4; --queso: #f4bd37; --rojo: #c4412f; --tinta: #17211d; }
+/* Un verde para cada momento. Los dos papeles secretos comparten tono a propósito: si no, el reflejo delataría a quien sabe la verdad. */
+:root { --hueco: #0f372f; --boton: var(--queso); --letra: var(--tinta); }
+:root[data-tono=raton] { --fondo: #2c7a5f; --hondo: #1d5f48; --claro: #429274; --suave: #d6eee2; --queso: #ffd052; --hueco: #276e55; }
+:root[data-tono=papel] { --fondo: #557329; --hondo: #43601c; --claro: #6d8d3c; --suave: #e6efcf; --queso: #ffd052; --hueco: #4c6923; }
+:root[data-tono=mira] { --fondo: #17535a; --hondo: #0f4047; --claro: #286a72; --suave: #c6e0e0; --hueco: #134950; }
+:root[data-tono=trola] { --fondo: #3b7a3c; --hondo: #2b622d; --claro: #529353; --suave: #dcf0d6; --queso: #ffd052; --hueco: #346e35; }
+:root[data-tono=premio] { --fondo: #a5cd63; --hondo: #8db64b; --claro: #8db64b; --suave: #2f4a1a; --blanco: #17211d; --queso: #1d4a2c; --hueco: #99c256; --boton: #17392c; --letra: #fbf8ef; }
+:root[data-tono=verdad] { --fondo: #d9ead0; --hondo: #c3dbb7; --claro: #b4cfa8; --suave: #466050; --blanco: #17211d; --queso: #1d6a4c; --hueco: #cde1c2; --boton: #17392c; --letra: #fbf8ef; }
 * { box-sizing: border-box; min-width: 0; margin: 0; }
 html { background: var(--fondo); color-scheme: dark; -webkit-text-size-adjust: 100%; }
-html.rojo { --fondo: #b93a2a; --hondo: #96291c; --claro: #cc5040; --suave: #ffd9d0; }
-body { background: var(--fondo); color: var(--blanco); font: 500 18px/1.4 Gabarito, system-ui, sans-serif; overflow-x: clip; }
+:root[data-tono=clac] { --hueco: #ad3325; --fondo: #b93a2a; --hondo: #96291c; --claro: #cc5040; --suave: #ffd9d0; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 96% 13%, var(--hueco) 0 74px, #0000 75px), radial-gradient(circle at 73% 3%, var(--hueco) 0 24px, #0000 25px), radial-gradient(circle at -3% 47%, var(--hueco) 0 58px, #0000 59px), radial-gradient(circle at 90% 71%, var(--hueco) 0 38px, #0000 39px), radial-gradient(circle at 17% 87%, var(--hueco) 0 92px, #0000 93px), radial-gradient(circle at 47% 76%, var(--hueco) 0 15px, #0000 16px); }
+body { color: var(--blanco); font: 500 18px/1.4 Gabarito, system-ui, sans-serif; overflow-x: clip; }
+/* Vídeo de apertura: el color es el del fondo del vídeo, para que no se note dónde acaba. */
+html.opening, .opening body { background: #fdfdfd; }
+.opening #app { visibility: hidden; }
+.intro { position: fixed; inset: 0; z-index: 20; background: #fdfdfd; transition: opacity .4s; }
+.intro.out { opacity: 0; pointer-events: none; }
+.intro video, .intro canvas, .intro img { display: block; width: 100%; height: 100%; object-fit: contain; }
 h1, h2, .xl, .l { font-weight: 800; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
 h1, .xl { font-size: clamp(44px, 14.5vw, 60px); }
 h2, .l { font-size: 30px; }
@@ -18,7 +33,7 @@ button { cursor: pointer; touch-action: manipulation; background: none; border: 
 .cab .yo .queso { width: 42px; height: 33px; }
 .pie { margin-top: auto; display: grid; gap: 10px; }
 .centro { margin-block: auto; display: grid; gap: 18px; }
-.b { width: 100%; min-height: 58px; border-radius: 12px; background: var(--queso); color: var(--tinta); font-weight: 800; font-size: 21px; padding: 10px 16px; transition: transform .1s; }
+.b { width: 100%; min-height: 58px; border-radius: 12px; background: var(--boton); color: var(--letra); font-weight: 800; font-size: 21px; padding: 10px 16px; transition: transform .1s; }
 .b:active { transform: scale(.98); }
 .b.dos { background: var(--claro); color: var(--blanco); }
 .b:disabled { background: var(--claro); color: var(--suave); cursor: default; transform: none; }
@@ -57,13 +72,24 @@ input.codigo { letter-spacing: .22em; text-transform: uppercase; }
 .op b { color: var(--queso); font-weight: 800; }
 
 .pregunta { font-size: clamp(28px, 8.4vw, 36px); font-weight: 800; line-height: 1.1; letter-spacing: -.01em; text-wrap: balance; }
-.papel { display: block; width: 100%; text-align: left; background: var(--hondo); border-radius: 16px; padding: 20px; }
-.papel .l { margin: 6px 0 10px; }
-.papel.tapado { text-align: center; padding: 30px 20px; }
-.papel.tapado b { display: block; font-size: 24px; font-weight: 800; }
+.tapado { position: relative; display: grid; justify-items: center; gap: 4px; width: 100%; padding: 26px 20px 24px; border-radius: 22px; background: var(--claro); }
+.tapado .queso { width: 62%; max-height: 24vh; filter: brightness(0); opacity: .28; }
+.tapado i { position: absolute; top: 26px; font-style: normal; font-weight: 800; font-size: 92px; line-height: 1.35; }
+.tapado b { font-size: 25px; font-weight: 800; margin-top: 10px; }
+.papel { display: grid; gap: 14px; }
+.papel h1 { font-size: clamp(38px, 12vw, 50px); }
+.dice { position: relative; justify-self: center; width: 100%; padding: 20px 22px; border-radius: 24px; background: #fbf8ef; color: #17211d; text-align: center; font-size: clamp(25px, 7.6vw, 34px); font-weight: 800; line-height: 1.12; text-wrap: balance; overflow-wrap: break-word; }
+.dice::after { content: ''; position: absolute; left: calc(50% - 16px); bottom: -18px; border: 16px solid #0000; border-top: 20px solid #fbf8ef; border-bottom: 0; }
+.dice small { display: block; font-size: 18px; font-weight: 500; line-height: 1.3; }
+.dice button { min-height: 44px; font-size: 21px; font-weight: 800; color: #43601c; text-decoration: underline; text-underline-offset: 4px; }
+.actor { max-height: 27vh; margin-top: 8px; }
 .estado { display: flex; align-items: center; gap: 10px; min-height: 58px; justify-content: center; text-align: center; text-wrap: balance; color: var(--suave); }
 
+.titulo { display: grid; gap: 14px; }
+.plano { max-height: 24vh; }
+
 .respuesta { font-size: clamp(38px, 12vw, 54px); font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--queso); text-wrap: balance; overflow-wrap: break-word; }
+.verdad .actor { max-height: 21vh; }
 .fuente { font-size: 15px; color: var(--suave); }
 .sabia { display: flex; align-items: center; gap: 12px; }
 .sabia .queso { width: 64px; flex: none; }
@@ -76,13 +102,13 @@ input.codigo { letter-spacing: .22em; text-transform: uppercase; }
 .tabla b { font-weight: 800; font-size: 28px; text-align: right; color: var(--blanco); }
 .ganan { display: flex; justify-content: center; }
 
-.aviso { position: fixed; inset: max(12px, env(safe-area-inset-top)) 16px auto; z-index: 2; max-width: 448px; margin: auto; padding: 14px 18px; border-radius: 12px; background: var(--blanco); color: var(--tinta); text-align: center; }
-dialog { width: min(92vw, 440px); max-height: 88vh; margin: auto; border: 0; border-radius: 18px; padding: 24px; background: var(--hondo); color: var(--blanco); overflow: auto; }
+.aviso { position: fixed; inset: max(12px, env(safe-area-inset-top)) 16px auto; z-index: 2; max-width: 448px; margin: auto; padding: 14px 18px; border-radius: 12px; background: #fbf8ef; color: var(--tinta); text-align: center; box-shadow: 0 4px 18px #0005; }
+dialog { width: min(92vw, 440px); max-height: 88vh; margin: auto; border: 0; border-radius: 18px; padding: 24px; background: #0c3029; color: #fbf8ef; overflow: auto; --claro: #1c5247; --suave: #b9cdc4; --blanco: #fbf8ef; --queso: #f4bd37; --boton: #f4bd37; --letra: #17211d; }
 dialog::backdrop { background: #05140fcc; }
 dialog > * + * { margin-top: 14px; }
 dialog ol { padding-left: 22px; display: grid; gap: 10px; }
 
-@media (max-height: 700px) { #app { gap: 12px; } .centro { gap: 12px; } .centro .arte { max-height: 37vh; } h1 { font-size: 42px; } .tabla li { min-height: 50px; } .tabla .queso { height: 40px; } }
+@media (max-height: 700px) { #app { gap: 12px; } .centro { gap: 12px; } .centro .arte { max-height: 37vh; } .centro .plano { max-height: 21vh; } .centro .actor { max-height: 23vh; } .papel { gap: 10px; } h1 { font-size: 42px; } .tabla li { min-height: 50px; } .tabla .queso { height: 40px; } }
 @media (prefers-reduced-motion: no-preference) {
   .clac .hierro { animation: cae .32s cubic-bezier(.6, 0, 1, .6) both; transform-origin: 266px 5px; }
   .golpe { animation: golpe .4s .3s both; }

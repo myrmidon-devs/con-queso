@@ -1,5 +1,6 @@
+import { playIntro } from './apertura.ts';
 import { FUENTES, Q } from './banco.js';
-import { cartel, cazado, HOJA, mentiroso, portada, queso, saciado } from './dibujos.js';
+import { actor, cartel, cazado, HOJA, mentiroso, portada, primerPlano, queso, saciado } from './dibujos.js';
 import { AMBIENTES, limpiaNombre, MIN, pleno, QUESOS, reparto, ronda, totales } from './motor.js';
 import { alCambiar, crear, estado as s, hayRed, LARGO, limpiaCodigo, manda, red, salir, unirse, vuelve } from './red.js';
 
@@ -25,11 +26,19 @@ const pon = (k, v) => {
 
 /* ---------- sonido ---------- */
 let ac;
-function suena(tipo) {
-  if (lee('mudo', false)) return;
+function altavoz() {
   try {
     ac ??= new (window.AudioContext || window.webkitAudioContext)();
     ac.resume();
+    return ac;
+  } catch {
+    return null;
+  }
+}
+function suena(tipo) {
+  if (lee('mudo', false)) return;
+  try {
+    altavoz();
     const t = ac.currentTime;
     const tono = (f, a, d, w, v, f2 = f) => {
       const o = ac.createOscillator();
@@ -106,16 +115,14 @@ ${d ? `<div><button class="op" data-a="ambiente"><span>Preguntas</span><b>${AMBI
     const p = ronda(s);
     const [, , texto, verdad, , pistas] = Q[p.q];
     if (p.raton === yo)
-      return `${cabRonda(yo)}<div class="centro"><p class="l am" style="font-size:24px" tabindex="-1">Eres el ratón</p><p class="pregunta">${texto}</p><p class="suave">Léela en voz alta. Cada queso te dará una respuesta y solo una es verdad.</p></div><div class="pie">${boton('cazar', 'Ya los he oído a todos')}</div>`;
+      return `${cabRonda(yo)}<div class="centro"><div class="titulo"><h1 tabindex="-1">Eres el ratón</h1>${primerPlano()}</div><p class="pregunta">${texto}</p><p class="suave">Léela en voz alta. Cada queso te dará una respuesta y solo una es verdad.</p></div><div class="pie">${boton('cazar', 'Ya los he oído a todos')}</div>`;
     const sabe = p.verdad === yo;
     const k = p.mienten.indexOf(yo);
-    const idea = k < 2 ? `Prueba con «${pistas[k]}».` : IDEAS[(k + s.r) % IDEAS.length];
-    const papel = !ui.ver
-      ? `<button class="papel tapado" data-a="ver"><b>Ver mi papel</b><span class="suave">Que no mire nadie</span></button>`
-      : sabe
-        ? `<section class="papel"><p>Tú sabes la verdad</p><p class="l am">${verdad}</p><p class="suave">Dilo como si te lo acabaras de inventar. Si el ratón te muerde, ganas 2 quesitos.</p></section>`
-        : `<section class="papel"><p class="l" style="margin-top:0">Te toca mentir</p><p class="suave">Invéntate una respuesta creíble. Si el ratón cae en la ratonera, ganas 1 quesito.</p>${ui.idea ? `<p style="margin-top:12px">${idea}</p>` : '<button class="t" data-a="idea">Dame una idea</button>'}</section>`;
-    return `${cabRonda(yo)}<div class="centro"><p class="suave">${nombre(p.raton)} es el ratón</p><p class="pregunta" tabindex="-1">${texto}</p>${papel}</div><div class="pie">${ui.ver ? '<button class="b dos" data-a="tapar">Tapar</button>' : `<p class="estado">Di tu respuesta en voz alta cuando te toque.</p>`}</div>`;
+    const yoQ = s.jug[yo].queso;
+    if (!ui.ver)
+      return `${cabRonda(yo)}<div class="centro"><p class="suave">${nombre(p.raton)} es el ratón</p><p class="pregunta" tabindex="-1">${texto}</p><button class="tapado" data-a="ver">${queso(yoQ)}<i aria-hidden="true">?</i><b>Ver mi papel</b><span class="suave">Que no mire nadie</span></button></div><div class="pie"><p class="estado">Di tu respuesta en voz alta cuando te toque.</p></div>`;
+    const dice = sabe ? verdad : ui.idea ? (k < 2 ? pistas[k] : `<small>${IDEAS[(k + s.r) % IDEAS.length]}</small>`) : '<small>Invéntate algo creíble</small><button data-a="idea">Dame una idea</button>';
+    return `${cabRonda(yo)}<div class="centro papel"><h1 tabindex="-1">${sabe ? 'Di la verdad' : 'Te toca mentir'}</h1><p class="suave">${texto}</p><p class="dice">${dice}</p>${actor(yoQ, !sabe)}<p>${sabe ? 'Que parezca inventado. Si el ratón te muerde, ganas 2 quesitos.' : 'Que parezca verdad. Si el ratón cae en la ratonera, ganas 1 quesito.'}</p></div><div class="pie"><button class="b dos" data-a="tapar">Tapar</button></div>`;
   },
 
   caza: (yo) => {
@@ -148,7 +155,7 @@ ${d ? `<div><button class="op" data-a="ambiente"><span>Preguntas</span><b>${AMBI
     const p = ronda(s);
     const [, , texto, verdad, nota] = Q[p.q];
     const [largo, fuente] = FUENTES[texto] ?? [];
-    return `${cabRonda(yo)}<div class="centro"><p style="font-size:21px;line-height:1.3">${texto}</p><p class="respuesta" tabindex="-1">${verdad}</p>${largo || nota ? `<p style="font-size:20px">${largo ?? nota}</p>` : ''}${fuente ? `<p class="fuente">De dónde sale: ${fuente}.</p>` : ''}<p class="sabia">${queso(s.jug[p.verdad].queso)}<span>${p.verdad === yo ? 'Lo sabías tú' : `Lo sabía ${nombre(p.verdad)}`}</span></p></div><div class="pie">${boton('tabla', 'Ver los quesitos')}</div>`;
+    return `${cabRonda(yo)}<div class="centro verdad"><p style="font-size:22px;line-height:1.25;font-weight:800;text-wrap:balance">${texto}</p><p class="dice" tabindex="-1">${verdad}</p><div>${actor(s.jug[p.verdad].queso)}<p class="suave" style="text-align:center;margin-top:4px">${p.verdad === yo ? 'Lo sabías tú' : `Lo sabía ${nombre(p.verdad)}`}</p></div>${largo || nota ? `<p style="font-size:20px">${largo ?? nota}</p>` : ''}${fuente ? `<p class="fuente">De dónde sale: ${fuente}.</p>` : ''}</div><div class="pie">${boton('tabla', 'Ver los quesitos')}</div>`;
   },
 
   tabla: (yo) => {
@@ -205,8 +212,8 @@ function pinta() {
       pant = s.fase === 'fin' ? ui.paso : s.fase;
     }
   } else marca = '';
-  document.documentElement.classList.toggle('rojo', pant === 'golpe' && s.res[s.r] < 0 && ronda(s)?.raton === yo);
-  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--fondo').trim();
+  document.documentElement.dataset.tono = tono(pant, yo);
+  barra();
   const clave = `${pant}/${s.r}`;
   const corte = red && yo >= 0 && !red.problema && (red.conexion === 'fallo' || red.conexion === 'cortada' ? 'Sin conexión. Volviendo a conectar…' : red.callado ? 'No llega señal del móvil que creó la partida.' : '');
   const nuevo = P[pant](yo) + (corte ? `<p class="aviso" role="status">${corte}</p>` : '');
@@ -220,6 +227,23 @@ function pinta() {
   noTeDuermas();
 }
 alCambiar(pinta);
+/** Qué verde toca. */
+function tono(pant, yo) {
+  if (pant === 'podio') return 'premio';
+  if (!['ronda', 'caza', 'golpe', 'verdad', 'tabla'].includes(pant)) return 'base';
+  const p = ronda(s);
+  const raton = p.raton === yo;
+  if (pant === 'verdad' || (pant === 'golpe' && s.res[s.r] === null)) return 'verdad';
+  if (pant === 'golpe' && s.res[s.r] < 0) return raton ? 'clac' : p.verdad === yo ? 'premio' : 'trola';
+  if (pant === 'ronda') return raton ? 'raton' : ui.ver ? 'papel' : 'base';
+  if (pant === 'tabla') return 'base';
+  return raton ? 'raton' : 'mira';
+}
+/** Color de la barra del navegador: blanco durante la apertura y luego el de la pantalla. */
+function barra() {
+  const abriendo = document.querySelector('.intro:not(.out)');
+  document.querySelector('meta[name=theme-color]').content = abriendo ? '#fdfdfd' : getComputedStyle(document.documentElement).getPropertyValue('--fondo').trim();
+}
 
 /* ---------- acciones ---------- */
 const abre = (h) => {
@@ -313,6 +337,7 @@ document.addEventListener('submit', (ev) => {
 /* ---------- arranque ---------- */
 const delEnlace = limpiaCodigo(decodeURIComponent(location.hash.slice(1)));
 const enlace = delEnlace.length === LARGO ? delEnlace : '';
+playIntro(() => lee('mudo', false), altavoz).then(barra);
 if (!vuelve(enlace) && enlace && hayRed()) ui = { pant: 'unir', codigo: enlace, error: '' };
 pinta();
 window.addEventListener('hashchange', () => {

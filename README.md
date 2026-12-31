@@ -21,6 +21,10 @@ Uno crea la partida y los demás entran con un código de 5 caracteres o con el 
 
 Los mensajes pasan por servidores MQTT públicos y gratuitos (`src/red.js`), cifrados con una clave que sale del código. No hay garantía de servicio: para un uso serio, pon ahí la dirección de uno vuestro.
 
+## Vídeo de apertura
+
+`assets/intro.mp4` sale cada vez que se abre el juego, igual que en La Urna. Para cambiarlo, sustituye ese archivo y `assets/intro-final.png`, el último fotograma. Si el móvil bloquea los vídeos automáticos, los mismos fotogramas se pintan en un lienzo; si tampoco puede, sale el logo fijo.
+
 ## Organización
 
 | Archivo | Contenido |
@@ -28,6 +32,7 @@ Los mensajes pasan por servidores MQTT públicos y gratuitos (`src/red.js`), cif
 | `src/motor.js` | Reglas. Funciones puras, sin navegador |
 | `src/red.js` | Partida en línea: sesión, cifrado y conexión |
 | `src/app.js`, `src/estilo.css` | Pantallas |
+| `src/apertura.ts`, `src/mp4.ts` | Vídeo de apertura |
 | `src/dibujos.js`, `src/quesos.js` | Dibujos. Los quesos se generan con `herramientas/quesos.py` |
 | `src/banco.js`, `src/preguntas-*.js` | Preguntas: familiares, gamberras y picantes |
 | `tests/servidor.mjs` | Servidor de prueba para jugar en local sin internet |
