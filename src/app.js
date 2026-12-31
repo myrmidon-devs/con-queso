@@ -1,6 +1,6 @@
 import { playIntro } from './apertura.ts';
 import { FUENTES, Q } from './banco.js';
-import { actor, cartel, cazado, HOJA, mentiroso, podio, portada, primerPlano, queso, saciado, trio } from './dibujos.js';
+import { acecho, actor, cartel, cazado, HOJA, mentiroso, mordido, podio, portada, primerPlano, queso, saciado, trio } from './dibujos.js';
 import { AMBIENTES, limpiaNombre, MIN, pleno, QUESOS, reparto, ronda, totales, recomienda, vueltasDe } from './motor.js';
 import { alCambiar, crear, estado as s, hayRed, LARGO, limpiaCodigo, manda, red, salir, unirse, vuelve } from './red.js';
 
@@ -76,6 +76,13 @@ document.addEventListener('visibilitychange', noTeDuermas);
 
 /* ---------- pantallas ---------- */
 let ui = { pant: 'inicio', codigo: '', error: '' };
+/** Verdadero solo durante los primeros `ms` desde que algo aparece: así las animaciones no se repiten al repintar. */
+const visto = new Map();
+const estrena = (k, ms) => {
+  if (!visto.has(k)) visto.set(k, Date.now());
+  return Date.now() - visto.get(k) < ms;
+};
+const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cab = (izq, der = '') => `<header class="cab">${izq}${der}</header>`;
 const volver = '<button data-a="inicio">Volver</button>';
 const boton = (a, t, x = '') => `<button class="b" data-a="${a}" ${x}>${t}</button>`;
@@ -106,7 +113,7 @@ const P = {
       const j = s.jug.find((x) => x.queso === i);
       if (!j) return `<button class="libre" data-a="queso" data-i="${i}" aria-label="Cambiarme a ${q}">${queso(i)}<span>${q}</span></button>`;
       const quita = d && j.id !== red.yo;
-      return `<${quita ? `button data-a="quitar?" data-id="${j.id}" aria-label="Quitar a ${e(j.nom)}"` : 'div'} class="${j.id === red.yo ? 'mio' : ''} ${lejos(j.id) ? 'lejos' : ''}">${queso(i)}<span>${e(j.nom)}</span></${quita ? 'button' : 'div'}>`;
+      return `<${quita ? `button data-a="quitar?" data-id="${j.id}" aria-label="Quitar a ${e(j.nom)}"` : 'div'} class="${j.id === red.yo ? 'mio' : ''} ${estrena(`j${j.id}/${i}`, 700) ? 'llega' : ''} ${lejos(j.id) ? 'lejos' : ''}">${queso(i)}<span>${e(j.nom)}</span></${quita ? 'button' : 'div'}>`;
     }).join('')}</div>
 ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="tp">¿Qué preguntas queréis?</h2><div class="tipos" role="radiogroup" aria-labelledby="tp">${TIPOS.map(([n, t, q], i) => `<button role="radio" aria-checked="${s.ambiente === i}" data-a="ambiente" data-i="${i}">${queso(q)}<span><b>${n}</b>${t}</span></button>`).join('')}</div></section>
 <section class="elige-uno"><h2 id="tv">¿Cuántas veces es ratón cada uno?</h2><div class="veces" role="radiogroup" aria-labelledby="tv">${[1, 2, 3].map((v) => `<button role="radio" aria-checked="${vueltasDe(s) === v}" data-a="vueltas" data-i="${v}">${v}</button>`).join('')}</div><p class="suave">${s.jug.length < MIN ? 'Te propongo un número según cuántos seáis.' : `${s.jug.length * vueltasDe(s)} rondas.${vueltasDe(s) === recomienda(s.jug.length) ? ` Es lo que recomiendo para ${s.jug.length}.` : ''}`}</p></section>
@@ -131,7 +138,9 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
     const p = ronda(s);
     const n = s.comidos.length;
     const soy = p.raton === yo;
-    const rejilla = s.jug.map((j, i) => (i === p.raton ? '' : s.comidos.includes(i) ? `<div class="comido">${queso(j.queso)}<i>Mentía</i><span>${e(j.nom)}</span></div>` : soy ? `<button data-a="morder" data-i="${i}">${queso(j.queso)}<span>${e(j.nom)}</span></button>` : `<div class="${i === yo ? 'mio' : ''}">${queso(j.queso)}<span>${e(j.nom)}</span></div>`)).join('');
+    const cols = s.jug.length > 5 ? 3 : 2;
+    const izq = (i) => (i - (i > p.raton ? 1 : 0)) % cols === cols - 1;
+    const rejilla = s.jug.map((j, i) => (i === p.raton ? '' : s.comidos.includes(i) ? `<div class="comido ${estrena(`m${s.r}/${i}`, 1700) ? 'nuevo' : ''}">${mordido(j.queso, s.comidos.indexOf(i) + s.r, izq(i))}<span>${e(j.nom)}<b class="oculto">, mentía</b></span></div>` : ui.acecha === i ? `<div class="nuevo">${acecho(j.queso, izq(i))}<span>${e(j.nom)}</span></div>` : soy ? `<button data-a="morder" data-i="${i}">${queso(j.queso)}<span>${e(j.nom)}</span></button>` : `<div class="${i === yo ? 'mio' : ''}">${queso(j.queso)}<span>${e(j.nom)}</span></div>`)).join('');
     return `${cabRonda(yo)}<div><h2 tabindex="-1">${soy ? '¿Quién miente?' : `${nombre(p.raton)} está eligiendo`}</h2><p class="suave" style="margin-top:6px" role="status">${n ? `${soy ? 'Llevas' : 'Lleva'} ${quesitos(n)}.${soy ? ' Sigue o plántate.' : ''}` : soy ? 'Toca a quien creas que se lo ha inventado.' : 'Pon cara de póker.'}</p></div>
 <div class="quesos elige ${s.jug.length > 5 ? 'tres' : 'dos'}">${rejilla}</div><div class="pie">${soy ? `${boton('plantarse', n ? `Me planto con ${n}` : 'Muerde al menos a uno', n ? '' : 'disabled')}<button class="t" data-a="pregunta">Releer la pregunta</button>` : ''}</div>`;
   },
@@ -186,7 +195,7 @@ const PROBLEMAS = {
   nadie: ['No encuentro esa partida', 'Revisa el código. El móvil que la creó tiene que seguir con el juego abierto.'],
   version: ['Hay una versión nueva', 'Recarga la página para jugar todos con la misma.'],
 };
-const TIPOS = [['Familiar', 'Para todos', 0], ['Gamberra', 'Pedos y cacas', 1], ['Picante', 'Solo adultos', 6], ['De todo', 'Solo adultos', 3]];
+const TIPOS = [['Familiar', 'Para todos', 0], ['Gamberra', 'Para tus colegas', 1], ['Picante', 'Solo adultos', 6], ['De todo', 'Solo adultos', 3]];
 /** Las reglas, en cinco láminas que se pasan con el dedo o con el botón. */
 const LAMINAS = [
   ['raton', 'Uno es el ratón', primerPlano, 'Los demás sois quesos. El ratón lee una pregunta rara en voz alta.'],
@@ -224,26 +233,44 @@ function pinta() {
       const m = `${s.fase}/${s.r}`;
       if (m !== marca) {
         const nueva = marca !== '';
+        const deCaza = marca === `caza/${s.r}`;
         marca = m;
-        ui = { ...ui, ver: false, idea: false, paso: 'golpe' };
+        ui = { ...ui, ver: false, idea: false, paso: 'golpe', acecha: null, hasta: 0 };
         dlg.close();
+        if (s.fase === 'ronda' || s.fase === 'sala') visto.clear();
+        // El último bocado se ve antes de saber cómo acaba la ronda.
+        const k = s.res[s.r];
+        if (deCaza && s.fase === 'fin' && k !== null && (k < 0 || k === pleno(s)) && !quieto()) {
+          if (k < 0) ui.acecha = ronda(s).verdad;
+          ui.hasta = Date.now() + (k < 0 ? 1000 : 1700);
+          setTimeout(pinta, ui.hasta - Date.now() + 20);
+        }
+        const espera = Math.max(0, ui.hasta - Date.now());
         if (nueva && s.fase === 'fin' && s.res[s.r] !== null) {
           const mal = s.res[s.r] < 0;
-          suena(mal ? 'clac' : 'bien');
-          vibra(mal && ronda(s).raton === yo ? [0, 280, 220] : 60);
+          setTimeout(() => {
+            suena(mal ? 'clac' : 'bien');
+            vibra(mal && ronda(s)?.raton === yo ? [0, 280, 220] : 60);
+          }, espera);
         }
-        if (s.fase === 'fin' && red.lleva) pon('vistas', [...new Set([...lee('vistas', []), ronda(s).q])].slice(-Math.floor(Q.length * 0.8)));
+        if (s.fase === 'fin' && red.lleva) pon('vistas3', [...new Set([...lee('vistas3', []), ronda(s).q])].slice(-Math.floor(Q.length * 0.8)));
       }
-      pant = s.fase === 'fin' ? ui.paso : s.fase;
+      pant = s.fase === 'fin' ? (Date.now() < ui.hasta ? 'caza' : ui.paso) : s.fase;
+      if (s.fase === 'caza' || ui.hasta) {
+        const n = s.comidos.length;
+        if (n > (ui.oidos ?? 0)) setTimeout(suena, 420, 'bocado'); // todos oyen el bocado
+        ui.oidos = n;
+      } else ui.oidos = 0;
     }
   } else marca = '';
   document.documentElement.dataset.tono = tono(pant, yo);
   barra();
-  const clave = `${pant}/${s.r}`;
+  const clave = `${pant}/${s.r}/${ui.ver}`;
   const corte = red && yo >= 0 && !red.problema && (red.conexion === 'fallo' || red.conexion === 'cortada' ? 'Sin conexión. Volviendo a conectar…' : red.callado ? 'No llega señal del móvil que creó la partida.' : '');
   const nuevo = P[pant](yo) + (corte ? `<p class="aviso" role="status">${corte}</p>` : '');
   if (nuevo === html) return;
   app.innerHTML = html = nuevo;
+  app.classList.toggle('entra', clave !== antes);
   if (clave !== antes) {
     antes = clave;
     scrollTo(0, 0);
@@ -319,16 +346,15 @@ const A = {
   quitar: (b) => (dlg.close(), manda({ t: 'QUITAR', id: b.dataset.id })),
   ambiente: (b) => manda({ t: 'AJUSTE', ambiente: +b.dataset.i }),
   vueltas: (b) => manda({ t: 'AJUSTE', vueltas: +b.dataset.i }),
-  empezar: () => manda({ t: 'EMPEZAR', semilla: crypto.getRandomValues(new Uint32Array(1))[0], vistas: lee('vistas', []) }),
+  empezar: () => manda({ t: 'EMPEZAR', semilla: crypto.getRandomValues(new Uint32Array(1))[0], vistas: lee('vistas3', []) }),
   ver: () => ((ui.ver = true), pinta()),
   tapar: () => ((ui.ver = false), pinta()),
   idea: () => ((ui.idea = true), pinta()),
   cazar: () => manda({ t: 'CAZAR' }),
   pregunta: () => abre(`<p class="pregunta">${Q[ronda(s).q][2]}</p>`),
   morder: (b) => {
-    if (ui.mordiendo && Date.now() - ui.mordiendo < 700) return; // un toque doble no muerde dos veces
+    if (ui.mordiendo && Date.now() - ui.mordiendo < (quieto() ? 700 : 1300)) return; // un toque doble no muerde dos veces
     ui.mordiendo = Date.now();
-    if (+b.dataset.i !== ronda(s).verdad) suena('bocado');
     vibra(40);
     manda({ t: 'MORDER', r: s.r, i: +b.dataset.i });
   },

@@ -23,11 +23,8 @@ export const Q=[
 ['f','Famosos','¿Qué probaba Roald Dahl en el colegio, años antes de escribir sobre chocolate?','Chocolatinas nuevas de Cadbury','La fábrica las enviaba a los alumnos para que las puntuaran.',['Paracaídas de juguete','Sopas de sobre para el ejército']],
 ['f','Famosos','¿Qué patentó el escritor Mark Twain?','Una tira ajustable para la ropa','Se parece mucho al cierre del sujetador.',['Un tintero que no se vuelca','Una gorra con ventilador']],
 ['g','Famosos','¿Qué parte del cuerpo perdió el astrónomo Tycho Brahe en un duelo?','Un trozo de nariz','Llevó una prótesis de metal toda la vida.',['Una oreja','Dos dedos del pie']],
-['g','Famosos','¿Sobre qué escribió un ensayo muy serio Benjamin Franklin?','Sobre los pedos','Proponía investigar cómo hacer que olieran bien.',['Sobre la caspa de los reyes','Sobre los ronquidos de su suegra']],
 ['g','Famosos','¿Qué frase grosera tituló Mozart en un canon musical?','«Lámeme el culo»','«Leck mich im Arsch», de 1782.',['«Tu madre desafina»','«Huele a violinista»']],
-['g','Famosos','¿Cómo se ganaba la vida la estrella del Moulin Rouge «Le Pétomane»?','Tirándose pedos en el escenario','Imitaba cañonazos y tocaba melodías.',['Comiéndose sombreros','Bailando dentro de un barril']],
 ['g','Famosos','¿Qué pidió el filósofo Jeremy Bentham que hicieran con su cadáver?','Vestirlo y exponerlo','Sigue sentado en una universidad de Londres.',['Lanzarlo desde un globo','Enterrarlo de pie con su loro']],
-['g','Famosos','¿Qué hizo Buzz Aldrin antes que nadie en la Luna?','Pis','Dentro del traje, claro.',['Estornudar','Tropezarse']],
 ['g','Inventos','¿Dónde está enterrada parte de las cenizas del creador del bote de Pringles?','En un bote de Pringles','Lo pidió él y sus hijos lo cumplieron.',['Bajo la fábrica de patatas','En un campo de golf']],
 
 ['f','Leyes','¿Qué mascota no puedes tener sola en Suiza?','Una cobaya','La ley la considera un animal social.',['Un gato mayor de diez años','Un caracol']],
@@ -54,13 +51,6 @@ export const Q=[
 ['f','Animales','¿Qué puede hacer la medusa Turritopsis cuando está herida?','Volver a su fase juvenil','Por eso la llaman la medusa inmortal.',['Partirse en dos y discutir','Cambiar de sexo']],
 ['f','Animales','¿Qué tienen los koalas casi iguales a los nuestros?','Las huellas dactilares','Cuesta distinguirlas incluso con microscopio.',['Los ronquidos','Las muelas del juicio']],
 ['f','Animales','¿Qué usan los delfines para llamarse entre ellos?','Un silbido propio, como un nombre','Responden cuando oyen el suyo.',['Golpes de cola en clave','Burbujas en forma de aro']],
-['g','Animales','¿Para qué baja el perezoso del árbol una vez por semana?','Para hacer caca','Se juega la vida cada vez.',['Para estirar las piernas','Para lavarse las uñas']],
-['g','Animales','¿Cómo parece que se comunican los arenques por la noche?','Con pedos','El estudio ganó un premio Ig Nobel.',['Con guiños','Con eructos de colores']],
-['g','Animales','¿De qué está hecha parte de la arena blanca de algunas playas tropicales?','De caca de pez loro','Muerde coral y lo expulsa hecho arena.',['De dientes de tiburón','De caspa de foca']],
-['g','Animales','¿Cómo se refrescan las patas algunos buitres?','Meándose encima','Orina y heces se evaporan y les bajan la temperatura.',['Metiéndolas en barro','Soplándose por turnos']],
-['g','Animales','¿Cómo defiende el zorzal real su nido?','Bombardeando con caca','Lo hacen en grupo y con buena puntería.',['Fingiendo un infarto','Escupiendo gusanos']],
-['g','Animales','¿Por dónde puede respirar la tortuga del río Fitzroy?','Por el culo','Así aguanta días bajo el agua.',['Por las uñas','Por el caparazón']],
-['g','Animales','¿Qué hace el hipopótamo macho con la cola mientras hace caca?','La gira como un ventilador','Así reparte bien el mensaje.',['Se tapa la nariz','La usa de abanico para ligar']],
 ['g','Animales','¿Qué hacen algunas libélulas para librarse de un macho pesado?','Hacerse las muertas','Se dejan caer y esperan a que se vaya.',['Presentarle a su hermana','Arrancarle un ala']],
 
 ['f','Historia','¿Cuál es el animal nacional de Escocia?','El unicornio','Aparece en su escudo desde la Edad Media.',['La oveja negra','El monstruo del lago Ness']],
@@ -74,11 +64,9 @@ export const Q=[
 ['f','Historia','¿De qué creía estar hecho el rey Carlos VI de Francia?','De cristal','No dejaba que lo tocaran por miedo a romperse.',['De mantequilla','De humo']],
 ['f','Historia','¿Por qué daban medallas olímpicas entre 1912 y 1948, además de deportes?','Por obras de arte','Pintura, escultura, música, literatura y arquitectura.',['Por el mejor bigote','Por animar en la grada']],
 ['f','Historia','¿Qué se afeitaban los egipcios cuando moría su gato, según Heródoto?','Las cejas','Era una señal de luto en toda la casa.',['La mitad de la cabeza','El brazo derecho']],
-['g','Historia','¿Con qué blanqueaban la ropa los romanos?','Con orina','La recogían en vasijas por la calle.',['Con leche de burra','Con cerebro de cabra']],
 ['g','Historia','¿Qué inundó un barrio de Londres en 1814?','Cerveza','Reventaron las cubas de una fábrica. Hubo muertos.',['Aceite de ballena','Vinagre']],
 ['g','Historia','¿A quién juzgó el papa Esteban VI en el año 897?','Al cadáver del papa Formoso','Lo sentaron en un trono y lo declararon culpable.',['A su propio burro','A un santo de madera']],
 ['g','Historia','¿Qué usó la CIA como espía en los años sesenta?','Un gato con micrófono','El proyecto se llamó Acoustic Kitty y fracasó.',['Un pavo adiestrado','Una estatua hueca']],
-['g','Historia','¿Cómo comprobaban un embarazo en el antiguo Egipto?','Orinando sobre cereales','Si germinaban, había embarazo.',['Oliendo una cebolla','Mirando dormir a un gato']],
 ['g','Historia','¿A qué disparaban en los Juegos Olímpicos de París de 1900?','A palomas vivas','No se ha repetido como prueba.',['A botellas de champán','A globos con forma de rey']],
 
 ['f','Inventos','¿Qué fabricaba Nintendo cuando nació, en 1889?','Cartas para jugar','Naipes japoneses hechos a mano.',['Kimonos para muñecas','Palillos de lujo']],
@@ -95,7 +83,6 @@ export const Q=[
 ['f','Cuerpo','¿Qué les pasa a los astronautas tras unos meses en el espacio?','Crecen unos centímetros','La columna se estira y vuelve a su sitio en la Tierra.',['Se les rizan las pestañas','Pierden el acento']],
 ['f','Cuerpo','¿Qué hace estornudar a mucha gente sin estar resfriada?','Mirar una luz fuerte','Se llama reflejo fótico y es hereditario.',['Pensar en pimienta','Oír su nombre']],
 ['f','Cuerpo','¿Qué les falta a los dedos de la mano para moverse solos?','Músculos propios','Tiran de ellos desde la palma y el antebrazo.',['Nervios','Sangre de verdad']],
-['g','Cuerpo','¿Qué llevan los astronautas bajo el traje en los paseos espaciales?','Un pañal','La NASA lo llama «prenda de máxima absorción».',['Una faja','Ropa interior de lana de yak']],
 
 ['f','Mundo','¿Qué cenan en Navidad muchas familias japonesas?','Pollo frito de KFC','Se encarga con semanas de antelación.',['Turrón con soja','Espaguetis fríos']],
 ['f','Mundo','¿Qué gana la pareja campeona de «cargar esposas» en Finlandia?','El peso de ella en cerveza','El mundial se celebra en Sonkajärvi.',['Una sauna portátil','Un reno con lazo']],
@@ -147,5 +134,10 @@ for(const k of ['f','g','p']){let cat='',pl='',blo=[];
 /** Explicación larga y fuente. Solo van aquí las que se han comprobado de verdad. */
 export const FUENTES={
 '¿Qué manualidad hacía Taylor Swift en Navidad con sus amigas?':['Las hizo con tarros de cristal, adornos de Navidad antiguos y mucha purpurina. Reconoció que era su primera vez y que sacó la idea de Pinterest.','Entrevista en la revista People, 2011'],
-'¿Qué mascota no puedes tener sola en Suiza?':['Desde 2008, la ley suiza las trata como animales sociales: solas lo pasan mal, así que hay que tener dos como mínimo.','Ordenanza suiza de protección animal, artículo 13']
+'¿Qué mascota no puedes tener sola en Suiza?':['Desde 2008, la ley suiza las trata como animales sociales: solas lo pasan mal, así que hay que tener dos como mínimo.','Ordenanza suiza de protección animal, artículo 13'],
+'¿Hasta qué año no contó la cerveza como alcohol en la ley rusa?':['Todo lo que tuviera menos del 10 % de alcohol contaba como alimento, así que se vendía en cualquier quiosco y a cualquier hora.','Ley firmada en julio de 2011, contada por NPR y NBC News'],
+'¿A quién demandó en 1995 un preso de Virginia por haberse emborrachado?':['Se reclamó cinco millones por violar sus propios derechos y pidió que pagara el Estado, porque en la cárcel no podía trabajar. La jueza lo llamó «ridículo».','The Virginian-Pilot, abril de 1995'],
+'¿En qué se basaban unos falsos detectores de bombas que compró Irak?':['Empezó cambiándole la pegatina a un buscabolas de broma de unos veinte dólares y acabó cobrando miles por cada uno. Le cayeron diez años de cárcel.','Juicio a James McCormick, Londres, 2013'],
+'¿Qué aplastan juntas algunas parejas en Japón al divorciarse?':['Lo inventó un comercial, Hiroki Terai, para un amigo que se separaba. El martillo tiene cabeza de rana, porque allí simboliza el cambio.','Reportajes de AFP y Time, 2010 y 2011'],
+'¿Qué se alquila a sí mismo para hacer un tal Shoji Morimoto, en Tokio?':['Empezó en 2018 con un tuit en el que se ofrecía como «persona que no hace nada». Cobraba unos 10.000 yenes, más los gastos.','Su libro «Rental Person Who Does Nothing»']
 };

@@ -3,7 +3,7 @@ import { Q } from './banco.js';
 /** Reglas del juego. Funciones puras: entra un estado y una acción, sale otro estado. */
 export const MIN = 4;
 export const MAX = 8;
-export const VERSION = 2;
+export const VERSION = 3;
 export const AMBIENTES = ['Familiar', 'Gamberra', 'Picante', 'De todo un poco'];
 export const QUESOS = ['Manchego', 'Cabrales', 'Tetilla', 'Emmental', 'Edam', 'Brie', 'Mimolette', 'Burrata'];
 /** Vueltas para que salgan entre 7 y 12 rondas. Vale mientras quien crea la partida no elija otra cosa. */

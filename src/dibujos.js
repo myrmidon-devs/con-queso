@@ -15,7 +15,7 @@ function raton({ cola, ojo = 'pillo', cuerpo = 'M0 -20C26 -46 58 -66 98 -74C150 
     susto: `<circle cx="62" cy="-47" r="11" fill="#fff"/><circle cx="59" cy="-47" r="3.400" fill="${N}"/>`,
     feliz: `<path d="M50 -44Q61 -56 73 -45" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/>`,
   }[ojo];
-  return `<path d="${cola}" fill="none" stroke="${R}" stroke-width="9" stroke-linecap="round"/>
+  return `<path class="cola" d="${cola}" fill="none" stroke="${R}" stroke-width="9" stroke-linecap="round"/>
 <ellipse cx="128" cy="-96" rx="26" ry="30" fill="${G}"/>${patas}
 <clipPath id="cr${ojo}"><path d="${cuerpo}"/></clipPath><path d="${cuerpo}" fill="${B}"/>
 <g clip-path="url(#cr${ojo})"><path d="M300 -60C250 -30 150 -20 30 -14V10H300Z" fill="${G}"/><path d="M40 -80L84 -88Q98 -58 92 -34Q64 -24 40 -36Q32 -50 40 -80Z" fill="${N}"/></g>
@@ -48,3 +48,26 @@ export const trio = (qs, sabe) => `<svg class="arte" viewBox="0 0 390 250" aria-
   return `<ellipse cx="${x + w / 2}" cy="${y + w * 0.75}" rx="${w * 0.5}" ry="9" fill="#000" opacity=".18"/>${en(qs[k], x, y, w)}${k === sabe ? '' : antifaz(x + w / 2, y + w * 0.44, w / 270, 6)}`;
 }).join('')}</svg>`;
 export const podio = (qs) => `<svg class="arte" viewBox="0 0 390 250" aria-hidden="true"><path d="M30 178H142V250H30Z" fill="#7da843"/><path d="M248 200H360V250H248Z" fill="#7da843"/><path d="M136 132H254V250H136Z" fill="#8fbb50"/><g font-family="Gabarito,sans-serif" font-weight="800" font-size="40" text-anchor="middle" fill="#17392c"><text x="195" y="192">1</text><text x="83" y="228">2</text><text x="304" y="240">3</text></g>${en(qs[1], 32, 100, 106)}${en(qs[2], 252, 122, 104)}${en(qs[0], 122, 24, 146)}</svg>`;
+
+const MIGAS = ['#f0dba3', '#ece4cd', '#efc569', '#f4bd37', '#fae6ac', '#fbe5a4', '#e88a35', '#fbf8ef'];
+const GRITOS = ['¡Trola!', '¡Mentira!', '¡Bola!', '¡Cuento!'];
+/** En la última columna el ratón entra por la izquierda, para que quepa. */
+const ESPEJO = ['<g transform="translate(300 0) scale(-1 1)">', '</g>'];
+/**
+ * Un queso mordido. Con `nuevo` se ve todo: entra el ratón, tres bocados, migas y sello.
+ * Sin él se queda como acaba: comido, con el antifaz torcido y el sello puesto.
+ */
+export const mordido = (q, vez, izq) => {
+  const [o, c] = izq ? ESPEJO : ['', ''];
+  const g = GRITOS[vez % GRITOS.length];
+  const w = 44 + g.length * 20;
+  const boca = [[262, 70, 46], [236, 128, 50], [274, 176, 48]];
+  return `<svg class="queso mordida" viewBox="0 0 300 232" aria-hidden="true"><mask id="mo${q}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="340" height="272"><rect x="-20" y="-20" width="340" height="272" fill="#fff"/>${o}${boca.map(([x, y, r], i) => `<g class="diente d${i}"><circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x - r * 0.72}" cy="${y - r * 0.45}" r="${r * 0.36}"/><circle cx="${x - r * 0.8}" cy="${y + r * 0.35}" r="${r * 0.36}"/></g>`).join('')}${c}</mask>
+<g class="tiembla"><g mask="url(#mo${q})">${en(q, 0, 0, 300)}</g><g class="cae">${antifaz(izq ? 176 : 112, 118, 0.92, -5)}</g></g>
+${o}<g class="migas" fill="${MIGAS[q]}">${[[-70, -84, 12], [-20, -112, 9], [44, -92, 13], [84, -40, 9], [70, 34, 11], [-64, 52, 10], [10, 78, 12]].map(([x, y, r]) => `<path style="--x:${x}px;--y:${y}px" d="M${224 - r} 118L${222} ${118 - r}L${224 + r} ${114}L${226} ${118 + r}Z"/>`).join('')}</g>
+<g class="come"><g transform="translate(226 212) scale(.8)">${andando('feliz')}</g></g>${c}
+<g class="sello-t"><g transform="rotate(-10 142 178)"><rect x="${142 - w / 2}" y="146" width="${w}" height="64" rx="11" fill="#fbf8ef" stroke="#c4312a" stroke-width="8"/><text x="142" y="193" font-family="Gabarito,sans-serif" font-size="43" font-weight="800" text-anchor="middle" fill="#c4312a">${g}</text></g></g>
+<text class="mas" x="150" y="60" font-family="Gabarito,sans-serif" font-size="76" font-weight="800" text-anchor="middle" fill="#ffd052" stroke="#17211d" stroke-width="12" paint-order="stroke" stroke-linejoin="round">+1</text></svg>`;
+};
+/** El ratón se acerca a este queso, y todavía no se sabe qué pasará. */
+export const acecho = (q, izq) => `<svg class="queso acecho" viewBox="0 0 300 232" aria-hidden="true"><g class="tiembla">${en(q, 0, 0, 300)}</g>${izq ? ESPEJO[0] : ''}<g class="come"><g transform="translate(256 212) scale(.8)">${andando('pillo')}</g></g>${izq ? ESPEJO[1] : ''}</svg>`;
