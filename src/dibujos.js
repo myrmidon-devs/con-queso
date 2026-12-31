@@ -67,7 +67,7 @@ export const mordido = (q, vez, izq) => {
 ${o}<g class="migas" fill="${MIGAS[q]}">${[[-70, -84, 12], [-20, -112, 9], [44, -92, 13], [84, -40, 9], [70, 34, 11], [-64, 52, 10], [10, 78, 12]].map(([x, y, r]) => `<path style="--x:${x}px;--y:${y}px" d="M${224 - r} 118L${222} ${118 - r}L${224 + r} ${114}L${226} ${118 + r}Z"/>`).join('')}</g>
 <g class="come"><g transform="translate(226 212) scale(.8)">${andando('feliz')}</g></g>${c}
 <g class="sello-t"><g transform="rotate(-10 142 178)"><rect x="${142 - w / 2}" y="146" width="${w}" height="64" rx="11" fill="#fbf8ef" stroke="#c4312a" stroke-width="8"/><text x="142" y="193" font-family="Gabarito,sans-serif" font-size="43" font-weight="800" text-anchor="middle" fill="#c4312a">${g}</text></g></g>
-<text class="mas" x="150" y="60" font-family="Gabarito,sans-serif" font-size="76" font-weight="800" text-anchor="middle" fill="#ffd052" stroke="#17211d" stroke-width="12" paint-order="stroke" stroke-linejoin="round">+1</text></svg>`;
+<g class="mas"><g transform="translate(${izq ? 62 : 238} 58)"><circle r="47" fill="#d8951f"/><circle cy="-5" r="47" fill="#ffd052"/><circle cy="-5" r="37" fill="#ffe08a"/><text y="13" font-family="Gabarito,sans-serif" font-size="50" font-weight="800" letter-spacing="-2" text-anchor="middle" fill="#6b3f08">+1</text></g></g></svg>`;
 };
 /** El ratón se acerca a este queso, y todavía no se sabe qué pasará. */
 export const acecho = (q, izq) => `<svg class="queso acecho" viewBox="0 0 300 232" aria-hidden="true"><g class="tiembla">${en(q, 0, 0, 300)}</g>${izq ? ESPEJO[0] : ''}<g class="come"><g transform="translate(256 212) scale(.8)">${andando('pillo')}</g></g>${izq ? ESPEJO[1] : ''}</svg>`;

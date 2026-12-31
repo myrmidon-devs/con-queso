@@ -140,7 +140,7 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
     const soy = p.raton === yo;
     const cols = s.jug.length > 5 ? 3 : 2;
     const izq = (i) => (i - (i > p.raton ? 1 : 0)) % cols === cols - 1;
-    const rejilla = s.jug.map((j, i) => (i === p.raton ? '' : s.comidos.includes(i) ? `<div class="comido ${estrena(`m${s.r}/${i}`, 1700) ? 'nuevo' : ''}">${mordido(j.queso, s.comidos.indexOf(i) + s.r, izq(i))}<span>${e(j.nom)}<b class="oculto">, mentía</b></span></div>` : ui.acecha === i ? `<div class="nuevo">${acecho(j.queso, izq(i))}<span>${e(j.nom)}</span></div>` : soy ? `<button data-a="morder" data-i="${i}">${queso(j.queso)}<span>${e(j.nom)}</span></button>` : `<div class="${i === yo ? 'mio' : ''}">${queso(j.queso)}<span>${e(j.nom)}</span></div>`)).join('');
+    const rejilla = s.jug.map((j, i) => (i === p.raton ? '' : s.comidos.includes(i) ? `<div class="comido ${estrena(`m${s.r}/${i}`, 2400) ? 'nuevo' : ''}">${mordido(j.queso, s.comidos.indexOf(i) + s.r, izq(i))}<span>${e(j.nom)}<b class="oculto">, mentía</b></span></div>` : ui.acecha === i ? `<div class="nuevo">${acecho(j.queso, izq(i))}<span>${e(j.nom)}</span></div>` : soy ? `<button data-a="morder" data-i="${i}">${queso(j.queso)}<span>${e(j.nom)}</span></button>` : `<div class="${i === yo ? 'mio' : ''}">${queso(j.queso)}<span>${e(j.nom)}</span></div>`)).join('');
     return `${cabRonda(yo)}<div><h2 tabindex="-1">${soy ? '¿Quién miente?' : `${nombre(p.raton)} está eligiendo`}</h2><p class="suave" style="margin-top:6px" role="status">${n ? `${soy ? 'Llevas' : 'Lleva'} ${quesitos(n)}.${soy ? ' Sigue o plántate.' : ''}` : soy ? 'Toca a quien creas que se lo ha inventado.' : 'Pon cara de póker.'}</p></div>
 <div class="quesos elige ${s.jug.length > 5 ? 'tres' : 'dos'}">${rejilla}</div><div class="pie">${soy ? `${boton('plantarse', n ? `Me planto con ${n}` : 'Muerde al menos a uno', n ? '' : 'disabled')}<button class="t" data-a="pregunta">Releer la pregunta</button>` : ''}</div>`;
   },
@@ -242,7 +242,7 @@ function pinta() {
         const k = s.res[s.r];
         if (deCaza && s.fase === 'fin' && k !== null && (k < 0 || k === pleno(s)) && !quieto()) {
           if (k < 0) ui.acecha = ronda(s).verdad;
-          ui.hasta = Date.now() + (k < 0 ? 1000 : 1700);
+          ui.hasta = Date.now() + (k < 0 ? 1000 : 2100);
           setTimeout(pinta, ui.hasta - Date.now() + 20);
         }
         const espera = Math.max(0, ui.hasta - Date.now());
