@@ -76,7 +76,7 @@ input.codigo { letter-spacing: .22em; text-transform: uppercase; }
 .tabla b { font-weight: 800; font-size: 28px; text-align: right; color: var(--blanco); }
 .ganan { display: flex; justify-content: center; }
 
-.aviso { position: fixed; inset: auto 16px max(16px, env(safe-area-inset-bottom)); z-index: 2; max-width: 448px; margin: auto; padding: 14px 18px; border-radius: 12px; background: var(--blanco); color: var(--tinta); text-align: center; }
+.aviso { position: fixed; inset: max(12px, env(safe-area-inset-top)) 16px auto; z-index: 2; max-width: 448px; margin: auto; padding: 14px 18px; border-radius: 12px; background: var(--blanco); color: var(--tinta); text-align: center; }
 dialog { width: min(92vw, 440px); max-height: 88vh; margin: auto; border: 0; border-radius: 18px; padding: 24px; background: var(--hondo); color: var(--blanco); overflow: auto; }
 dialog::backdrop { background: #05140fcc; }
 dialog > * + * { margin-top: 14px; }
