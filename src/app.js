@@ -1,3 +1,4 @@
+import casco from '../assets/casco.png';
 import { playIntro } from './apertura.ts';
 import { FUENTES, Q } from './banco.js';
 import { acecho, actor, campana, cartel, cazado, confeti, corona, HOJA, mentiroso, mordido, podio, portada, primerPlano, queso, saciado, trio } from './dibujos.js';
@@ -133,7 +134,7 @@ const cabRonda = (yo) => cab(`<button data-a="menu">Ronda ${s.r + 1} de ${s.plan
 
 const P = {
   inicio: () => `<div class="centro"><h1 class="logo" tabindex="-1">Con<br>Queso</h1>${portada()}<p class="l" style="font-size:24px">Cómete las mentiras.<br>No muerdas la verdad.</p></div>
-<div class="pie">${boton('crear', 'Crear partida')}<button class="b dos" data-a="unir">Tengo un código</button><button class="t" data-a="reglas">Cómo se juega</button><p class="firma">Myrmidon Games</p></div>`,
+<div class="pie">${boton('crear', 'Crear partida')}<button class="b dos" data-a="unir">Tengo un código</button><button class="t" data-a="reglas">Cómo se juega</button></div><img class="casco" src="${casco}" alt="Myrmidon Games" width="58" height="61">`,
 
   crear: () => `${cab(volver)}<h2 tabindex="-1">¿Cómo te llamas?</h2><form id="f" data-f="crear"><label>Saldrá debajo de tu queso<input id="nom" maxlength="12" autocomplete="off" value="${e(lee('nombre', ''))}"></label></form><p class="err" role="alert">${ui.error}</p><p class="suave">Tu móvil lleva la partida. Déjalo encendido y con el juego abierto.</p><div class="pie"><button class="b" form="f">Crear partida</button></div>`,
 

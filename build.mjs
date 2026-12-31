@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 async function bundle() {
-  const out = await build({ entryPoints: ['src/app.js'], bundle: true, write: false, format: 'iife', target: ['es2020', 'safari15'], charset: 'utf8', minify: true });
+  const out = await build({ entryPoints: ['src/app.js'], bundle: true, write: false, format: 'iife', target: ['es2020', 'safari15'], charset: 'utf8', loader: { '.png': 'dataurl' }, minify: true });
   const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   const video = await readFile('assets/intro.mp4', 'base64');
   const still = await readFile('assets/intro-final.png', 'base64');

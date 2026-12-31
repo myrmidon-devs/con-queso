@@ -45,7 +45,6 @@ button { cursor: pointer; touch-action: manipulation; background: none; border: 
 .arte { width: calc(100% + 44px); margin-inline: -22px; display: block; }
 .queso { display: block; width: 100%; }
 .logo { font-size: clamp(76px, 25vw, 108px); line-height: .84; letter-spacing: -.035em; }
-.firma { text-align: center; font-size: 14px; color: var(--suave); }
 
 label { display: grid; gap: 8px; color: var(--suave); }
 input { width: 100%; height: 62px; border: 0; border-radius: 12px; background: var(--hondo); color: var(--blanco); padding: 0 18px; font-size: 24px; font-weight: 800; }
@@ -270,3 +269,6 @@ dialog > div > * + * { margin-top: 14px; }
   @keyframes foco-w { from { transform: rotate(-26deg); } to { transform: rotate(-5deg); } }
   @keyframes llueve { to { transform: translate(var(--x), 108vh) rotate(var(--g)); } }
 }
+
+/* Marca de agua de Myrmidon en la portada */
+.casco { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 20px); right: 20px; width: 58px; height: auto; opacity: .38; pointer-events: none; }
