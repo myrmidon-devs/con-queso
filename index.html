@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Con Queso</title>
+<meta name="description" content="Juego de fiesta para 4 a 8 personas, cada una con su móvil. Uno sabe la verdad y los demás mienten: cómete las mentiras sin morder la verdad.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123f36">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;800&display=swap">
+<style>
+:root { --fondo: #123f36; --hondo: #0c3029; --claro: #1c5247; --blanco: #fbf8ef; --suave: #b9cdc4; --queso: #f4bd37; --rojo: #c4412f; --tinta: #17211d; }
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+html { background: var(--fondo); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+html.rojo { --fondo: #b93a2a; --hondo: #96291c; --claro: #cc5040; --suave: #ffd9d0; }
+body { background: var(--fondo); color: var(--blanco); font: 500 18px/1.4 Gabarito, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, .xl, .l { font-weight: 800; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+h1, .xl { font-size: clamp(44px, 14.5vw, 60px); }
+h2, .l { font-size: 30px; }
+h1.enorme { font-size: clamp(84px, 28vw, 120px); letter-spacing: -.035em; line-height: .9; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; background: none; border: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--blanco); outline-offset: 3px; border-radius: 6px; }
+h1:focus, h2:focus { outline: none; }
+#app { min-height: 100vh; min-height: 100dvh; max-width: 480px; margin: auto; padding: max(14px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px; }
+.cab { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--suave); font-size: 17px; }
+.cab button { min-height: 44px; padding: 0 4px; }
+.cab .yo { display: flex; align-items: center; gap: 8px; color: var(--blanco); }
+.cab .yo .queso { width: 42px; height: 33px; }
+.pie { margin-top: auto; display: grid; gap: 10px; }
+.centro { margin-block: auto; display: grid; gap: 18px; }
+.b { width: 100%; min-height: 58px; border-radius: 12px; background: var(--queso); color: var(--tinta); font-weight: 800; font-size: 21px; padding: 10px 16px; transition: transform .1s; }
+.b:active { transform: scale(.98); }
+.b.dos { background: var(--claro); color: var(--blanco); }
+.b:disabled { background: var(--claro); color: var(--suave); cursor: default; transform: none; }
+.t { min-height: 44px; color: var(--suave); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.suave { color: var(--suave); }
+.am { color: var(--queso); }
+.arte { width: calc(100% + 44px); margin-inline: -22px; display: block; }
+.queso { display: block; width: 100%; }
+.logo { font-size: clamp(76px, 25vw, 108px); line-height: .84; letter-spacing: -.035em; }
+.firma { text-align: center; font-size: 14px; color: var(--suave); }
+
+label { display: grid; gap: 8px; color: var(--suave); }
+input { width: 100%; height: 62px; border: 0; border-radius: 12px; background: var(--hondo); color: var(--blanco); padding: 0 18px; font-size: 24px; font-weight: 800; }
+input::placeholder { color: var(--suave); opacity: .45; }
+input.codigo { letter-spacing: .22em; text-transform: uppercase; }
+.err { min-height: 25px; color: #ffc2b5; }
+
+.codigo-grande { font-size: clamp(56px, 19vw, 78px); font-weight: 800; line-height: 1; letter-spacing: .06em; color: var(--queso); }
+.quesos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; }
+.quesos.tres { grid-template-columns: repeat(3, 1fr); gap: 20px 12px; }
+.quesos.dos { grid-template-columns: repeat(2, 1fr); gap: 22px 24px; }
+.quesos > * { display: grid; justify-items: center; align-content: end; gap: 4px; min-height: 84px; font-size: 16px; line-height: 1.15; text-align: center; border-radius: 10px; position: relative; }
+.quesos span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quesos .libre { color: transparent; }
+.quesos .libre .queso { opacity: .2; }
+.quesos .mio span { color: var(--queso); font-weight: 800; }
+.quesos .lejos { opacity: .45; }
+.quesos.elige > button { font-size: 20px; }
+.quesos.tres.elige > * { font-size: 16px; }
+.quesos.elige > button { font-weight: 800; padding: 8px 4px; transition: transform .1s; }
+.quesos.elige > button:active { transform: scale(.95); }
+.quesos .comido .queso { opacity: .16; }
+.quesos .comido { color: var(--suave); }
+.quesos .comido i { position: absolute; top: 38%; font-style: normal; font-weight: 800; color: var(--blanco); }
+.op { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; border-top: 1px solid var(--claro); text-align: left; }
+.op b { color: var(--queso); font-weight: 800; }
+
+.pregunta { font-size: clamp(28px, 8.4vw, 36px); font-weight: 800; line-height: 1.1; letter-spacing: -.01em; text-wrap: balance; }
+.papel { display: block; width: 100%; text-align: left; background: var(--hondo); border-radius: 16px; padding: 20px; }
+.papel .l { margin: 6px 0 10px; }
+.papel.tapado { text-align: center; padding: 30px 20px; }
+.papel.tapado b { display: block; font-size: 24px; font-weight: 800; }
+.estado { display: flex; align-items: center; gap: 10px; min-height: 58px; justify-content: center; text-align: center; text-wrap: balance; color: var(--suave); }
+
+.respuesta { font-size: clamp(38px, 12vw, 54px); font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--queso); text-wrap: balance; overflow-wrap: break-word; }
+.fuente { font-size: 15px; color: var(--suave); }
+.sabia { display: flex; align-items: center; gap: 12px; }
+.sabia .queso { width: 64px; flex: none; }
+
+.tabla { list-style: none; padding: 0; }
+.tabla li { display: grid; grid-template-columns: 58px 1fr auto 44px; align-items: center; gap: 12px; min-height: 60px; border-top: 1px solid var(--claro); font-size: 21px; }
+.tabla li:first-child { border: 0; }
+.tabla .mio { font-weight: 800; color: var(--queso); }
+.tabla i { font-style: normal; font-size: 17px; font-weight: 500; color: var(--suave); }
+.tabla b { font-weight: 800; font-size: 28px; text-align: right; color: var(--blanco); }
+.ganan { display: flex; justify-content: center; }
+
+.aviso { position: fixed; inset: auto 16px max(16px, env(safe-area-inset-bottom)); z-index: 2; max-width: 448px; margin: auto; padding: 14px 18px; border-radius: 12px; background: var(--blanco); color: var(--tinta); text-align: center; }
+dialog { width: min(92vw, 440px); max-height: 88vh; margin: auto; border: 0; border-radius: 18px; padding: 24px; background: var(--hondo); color: var(--blanco); overflow: auto; }
+dialog::backdrop { background: #05140fcc; }
+dialog > * + * { margin-top: 14px; }
+dialog ol { padding-left: 22px; display: grid; gap: 10px; }
+
+@media (max-height: 700px) { #app { gap: 12px; } .centro { gap: 12px; } .centro .arte { max-height: 37vh; } h1 { font-size: 42px; } .tabla li { min-height: 50px; } .tabla .queso { height: 40px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .clac .hierro { animation: cae .32s cubic-bezier(.6, 0, 1, .6) both; transform-origin: 266px 5px; }
+  .golpe { animation: golpe .4s .3s both; }
+  .sello { animation: sella .28s .45s cubic-bezier(.3, 0, .2, 1.3) both; transform-origin: 238px 222px; }
+  @keyframes cae { from { transform: rotate(95deg); } }
+  @keyframes golpe { 0%, 100% { transform: none; } 25% { transform: translate(-7px, 3px); } 60% { transform: translate(5px, -2px); } }
+  @keyframes sella { from { opacity: 0; transform: rotate(-9deg) scale(1.7); } }
+}
+
+</style>
+</head>
+<body>
+<div id="hoja"></div>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<script>
+(()=>{(globalThis.BANCO??(globalThis.BANCO={})).f=String.raw`
+@Fobias|¿A qué le tiene miedo alguien con {}?
+coulrofobia|A los payasos
+triscaidecafobia|Al número trece
+nomofobia|A quedarse sin móvil
+tripofobia|A los agujeros muy juntos
+ailurofobia|A los gatos
+cinofobia|A los perros
+ornitofobia|A los pájaros
+talasofobia|Al mar profundo
+pogonofobia|A las barbas
+turofobia|Al queso|Mal juego has elegido.
+onfalofobia|A los ombligos
+xantofobia|Al color amarillo
+globofobia|A los globos
+somnifobia|A dormirse
+cronofobia|Al paso del tiempo
+crometofobia|A gastar dinero
+filofobia|A enamorarse
+gamofobia|A casarse
+gerascofobia|A envejecer
+glosofobia|A hablar en público
+hipopotomonstrosesquipedaliofobia|A las palabras largas|Con muy mala idea.
+lepidopterofobia|A las mariposas
+musofobia|A los ratones
+selenofobia|A la Luna
+nictofobia|A la oscuridad
+podofobia|A los pies
+pediofobia|A las muñecas
+automatonofobia|A las figuras de cera y los maniquíes
+ablutofobia|A lavarse
+dendrofobia|A los árboles
+didascaleinofobia|A ir al colegio
+ergofobia|A trabajar
+mageirocofobia|A cocinar
+lacanofobia|A las verduras
+araquibutirofobia|A que se le pegue la crema de cacahuete al paladar
+catoptrofobia|A los espejos
+koumpounofobia|A los botones
+siderodromofobia|A los trenes
+pteronofobia|A que le hagan cosquillas con plumas
+alectorofobia|A las gallinas
+batracofobia|A las ranas
+bibliofobia|A los libros
+@Palabras raras|¿Qué significa la palabra «{}»?
+petricor|El olor de la tierra mojada
+nefelibata|Persona soñadora, que anda por las nubes
+ósculo|Un beso
+ataraxia|Una calma que nada altera
+burdégano|El hijo de un caballo y una burra
+conticinio|La hora de la noche en la que todo está en silencio
+dingolondango|Un mimo o una carantoña
+ditirambo|Un elogio exagerado
+farfolla|La envoltura de la mazorca de maíz
+gazuza|Mucha hambre
+gurriato|La cría del gorrión
+lagotear|Hacer la pelota
+nictálope|Que ve mejor de noche que de día
+orate|Una persona sin juicio
+pábilo|La mecha de una vela
+paparrucha|Una noticia falsa
+perendengue|Un pendiente o un adorno de poco valor
+pindonguear|Callejear sin necesidad
+trampantojo|Un engaño para la vista
+ucronía|Una historia de lo que habría pasado si…
+vagido|El llanto de un recién nacido
+zalagarda|Una emboscada
+zangolotear|Mover algo sin parar
+cuchipanda|Una comilona alegre entre amigos
+alipori|Vergüenza ajena
+andorga|La barriga
+bisojo|Bizco
+chiribitil|Un cuarto diminuto
+cogitabundo|Muy pensativo
+columbrar|Ver algo de lejos sin distinguirlo bien
+fargallón|Persona que hace las cosas deprisa y mal
+melifluo|Dulce como la miel
+noctívago|Que pasea de noche
+pantagruélico|Dicho de una comida, enorme
+zaquizamí|Un desván pequeño
+soponcio|Un desmayo
+jerapellina|Un vestido viejo y hecho trizas
+crótalo|Una castañuela, además de una serpiente
+uebos|Necesidad|Sí, se escribe así y está en el diccionario.
+agibílibus|Maña para buscarse la vida
+@Palabras del mundo|¿Qué significa {}?
+«tsundoku» en japonés|Comprar libros y dejarlos sin leer
+«komorebi» en japonés|La luz que se cuela entre las hojas
+«karoshi» en japonés|Morir por exceso de trabajo
+«boketto» en japonés|Quedarse mirando al vacío
+«Kummerspeck» en alemán|Los kilos que coges por comer de pena|Literalmente, «tocino de tristeza».
+«Fernweh» en alemán|Las ganas de estar muy lejos
+«Waldeinsamkeit» en alemán|La sensación de estar solo en el bosque
+«Schadenfreude» en alemán|Alegrarse del mal ajeno
+«Ohrwurm» en alemán|Una canción pegadiza|Literalmente, «gusano de oreja».
+«Torschlusspanik» en alemán|El miedo a que se te pase el arroz
+«Treppenwitz» en alemán|La respuesta perfecta que se te ocurre tarde
+«gökotta» en sueco|Madrugar para oír cantar a los pájaros
+«lagom» en sueco|Ni mucho ni poco, lo justo
+«fika» en sueco|La pausa para el café y el dulce
+«abbiocco» en italiano|El sueño que entra después de comer
+«culaccino» en italiano|La marca que deja un vaso en la mesa
+«tartle» en escocés|Dudar porque no recuerdas el nombre de alguien
+«iktsuarpok» en inuit|Salir una y otra vez a ver si llega la visita
+«kalsarikännit» en finés|Beber en casa, solo y en ropa interior
+«pisan zapra» en malayo|Lo que se tarda en comer un plátano
+«jayus» en indonesio|Un chiste tan malo que hace gracia
+«gigil» en tagalo|Las ganas de estrujar algo muy mono
+«cafuné» en portugués de Brasil|Acariciar el pelo de alguien
+«desenrascanço» en portugués|Salir de un apuro improvisando
+«utepils» en noruego|Una cerveza tomada al aire libre
+«pochemuchka» en ruso|Alguien que hace demasiadas preguntas
+«tingo» en rapanui|Pedir cosas prestadas hasta vaciarle la casa a un amigo
+«cwtch» en galés|Un abrazo que da cobijo
+«prozvonit» en checo|Hacer una llamada perdida para que te llamen
+«uitwaaien» en neerlandés|Salir a pasear con viento para despejarte
+«shemomechama» en georgiano|Comértelo todo sin querer de lo bueno que estaba
+@Frases del mundo|¿Qué quieren decir {}?
+en Polonia con «no es mi circo, no son mis monos»|Que no es su problema
+en Alemania con «solo entiendo estación de tren»|Que no se han enterado de nada
+en Alemania con «me es salchicha»|Que les da igual
+en Alemania con «atarle un oso a alguien»|Engañar a alguien
+en Alemania con «te aprieto los pulgares»|Que te desean suerte
+en Francia con «tener la cucaracha»|Estar triste
+en Francia con «plantarle un conejo a alguien»|Darle plantón
+en Francia con «caerse en las manzanas»|Desmayarse
+en Francia con «cuando las gallinas tengan dientes»|Nunca
+en Francia con «eso no le rompe tres patas a un pato»|Que no es para tanto
+en Italia con «en la boca del lobo»|Buena suerte
+en Italia con «querer la cuba llena y la mujer borracha»|Quererlo todo a la vez
+en Portugal con «tragar sapos»|Aguantar algo desagradable sin protestar
+en Brasil con «quita tu caballito de la lluvia»|Que no te hagas ilusiones
+en Brasil con «viajar en la mayonesa»|Decir cosas sin sentido
+en Suecia con «no hay ninguna vaca en el hielo»|Que no hay prisa
+en Suecia con «llegar deslizándose en un bocadillo de gambas»|Conseguir algo sin esfuerzo
+en Dinamarca con «hay búhos en el pantano»|Que algo huele raro
+en Noruega con «hablar directamente desde el hígado»|Hablar sin rodeos
+en Finlandia con «soltar una rana por la boca»|Decir algo inoportuno
+en Finlandia con «dar los mitones»|Rechazar a un pretendiente
+en los Países Bajos con «caer con la puerta dentro de casa»|Ir directo al grano
+en Rusia con «colgarle fideos de las orejas a alguien»|Contarle mentiras
+en Rusia con «cuando el cangrejo silbe en la montaña»|Nunca, o vete a saber cuándo
+en Rusia con «el primer crep siempre sale mal»|Que al empezar es normal fallar
+en Chequia con «andar alrededor de la papilla caliente»|Evitar un tema incómodo
+en Inglaterra con «y Bob es tu tío»|Que ya está, así de fácil
+en Japón con «hasta los monos se caen del árbol»|Que cualquiera se equivoca
+en Japón con «tener la cara ancha»|Conocer a muchísima gente
+en Japón con «querer pedir prestadas las patas del gato»|Estar desbordados de trabajo
+en Corea con «cuando los tigres fumaban»|Hace muchísimo tiempo
+en Corea con «beberse antes de tiempo el caldo del kimchi»|Dar por hecho algo que nadie te ha prometido
+en China con «caballo, caballo, tigre, tigre»|Ni bien ni mal, regular
+en China con «dibujarle patas a la serpiente»|Estropear algo por añadir de más
+en China con «tocarle el laúd a una vaca»|Hablarle a quien no va a entenderte
+en China con «comer vinagre»|Tener celos
+en Hungría con «donde ni el pájaro pasa»|Un sitio perdido y lejano
+en Letonia con «soplar patitos»|Decir tonterías
+en Islandia con «la pasa al final de la salchicha»|Una sorpresa agradable al final
+en Alemania con «ser un contador de guisantes»|Ser un tiquismiquis
+@Animales
+¿Qué suelen tener las vacas que les baja el estrés?|Una mejor amiga|Se ponen más nerviosas si las separan.|Un árbol favorito|Una canción preferida
+¿Qué cargo tuvo la gata Tama en Japón?|Jefa de estación de tren|Llevaba gorra y salvó la línea del cierre.|Alcaldesa de Kioto|Guardiana de un banco
+¿De qué color es la piel de un oso polar bajo el pelo?|Negra|El pelo, además, es transparente.|Rosa|Azul grisácea
+¿De qué color nacen los flamencos?|Grises|El rosa les llega con la comida.|Verdes|Amarillo limón
+¿Qué hacen algunos gorilas mientras comen algo rico?|Tararear|Se inventan pequeñas melodías.|Cerrar un ojo|Dar palmas
+¿Con qué se vio jugar a los abejorros en un experimento?|Con bolitas|Las hacían rodar sin ganar nada a cambio.|Con cordones|Con migas de pan
+¿Qué hacen las ratas cuando les haces cosquillas?|Se ríen en ultrasonidos|Y persiguen la mano para que sigas.|Se desmayan|Estornudan
+¿Qué se les pega a las cabritas según el grupo en el que crecen?|El acento|Sus balidos se van pareciendo.|El color de ojos|La forma de los cuernos
+¿Qué aprendieron a distinguir unas palomas en un laboratorio japonés?|Cuadros de Monet y de Picasso|El estudio ganó un Ig Nobel.|Vinos blancos y tintos|A Mozart del reguetón
+¿Qué bicho hace huir a los elefantes?|Las abejas|Se usan vallas de colmenas para proteger cultivos.|Las polillas|Los grillos
+¿Qué saben hacer algunos cocodrilos que casi nadie espera?|Trepar a los árboles|Lo hacen para tomar el sol y vigilar.|Silbar|Caminar hacia atrás dormidos
+¿Con qué no nacen los camellos?|Con la joroba formada|Se llena de grasa cuando empiezan a comer sólido.|Con pestañas|Con rodillas
+¿Qué hacen sin querer las ardillas cuando olvidan sus nueces?|Plantar árboles|Nacen miles gracias a su mala memoria.|Alimentar a los topos|Atraer rayos
+¿Qué no puede mover un búho?|Los ojos|Por eso gira tanto la cabeza.|El pico superior|Los dedos traseros
+¿Qué órgano les falta a las estrellas de mar?|El cerebro|Tampoco tienen sangre.|El estómago|La piel
+¿Qué hacen las suricatas con los escorpiones para enseñar a sus crías?|Dárselos primero sin aguijón|Van subiendo el nivel de dificultad.|Dibujarlos en la arena|Lanzarlos al aire
+¿Qué guarda una nutria marina en un pliegue bajo la axila?|Su piedra para abrir mariscos|Es su bolsillo.|Caracolas de regalo|Un diente de leche
+¿Qué le crece en el pelo al perezoso?|Algas|Lo camuflan de verde.|Setas|Flores diminutas
+¿Qué regenera el ajolote si lo pierde?|Una pata entera|También partes del corazón y del cerebro.|La sombra|El sentido del olfato, y nada más
+¿Dónde han sobrevivido los tardígrados sin protección?|En el espacio exterior|Aguantaron días en el vacío, en 2007.|Dentro de un volcán activo|En el fondo de un refresco de cola
+¿Qué les hacen tragar a muchas vacas para protegerles el estómago?|Un imán|Atrapa los clavos y alambres que se comen.|Una pelota de goma|Una cuchara de madera
+¿Qué hace la rana de bosque de Alaska en invierno?|Congelarse y luego descongelarse|Se le para el corazón y vuelve a latir.|Mudarse a un granero|Dormir de pie
+¿Qué le pasa al pico del frailecillo con luz ultravioleta?|Que brilla|Se descubrió en 2018.|Que se encoge|Que cambia de olor
+¿Qué sabor no notan los gatos?|El dulce|Les falta el receptor.|El salado|El picante del pescado
+¿Para qué parecen servir las rayas de las cebras?|Para confundir a las moscas|Se posan peor sobre ellas.|Para medir la edad|Para reflejar la luna
+¿Qué es en realidad el cuerno del narval?|Un diente|Puede medir más de dos metros.|Un hueso de la nariz|Pelo endurecido
+¿Dónde guarda la lengua un pájaro carpintero?|Enrollada alrededor del cráneo|En algunas especies le da casi la vuelta entera.|Doblada dentro del pico|En una bolsa del cuello
+¿Cómo da de mamar el ornitorrinco?|Sudando leche por la piel|No tiene pezones.|Con el pico|Por la cola
+¿Qué hace el pez arquero para cazar insectos?|Escupirles agua|Acierta a más de un metro.|Imitar su zumbido|Lanzarles arena
+¿Qué hacen algunas hormigas con los pulgones?|Ordeñarlos|Les sacan un líquido dulce y los protegen.|Montarlos en carreras|Usarlos de almohada
+¿Qué animal puede volar hacia atrás?|El colibrí||El vencejo|El murciélago nariz de cerdo
+¿Qué hacen los delfines para dormir sin ahogarse?|Apagar medio cerebro|La otra mitad vigila y se encarga de respirar.|Atarse a un alga|Subirse encima de una ballena
+¿Qué hacen los caballitos de mar para no perder a su pareja al nadar?|Agarrarse por la cola||Hacerse burbujas|Tocarse la frente tres veces
+@Leyes
+¿Qué prohibió Palaos a los turistas para proteger sus corales?|Muchas cremas solares|Fue el primer país en hacerlo.|Las aletas de colores|Los flotadores de plástico
+¿Qué estuvo prohibido en Bután hasta 1999?|La televisión|Internet llegó el mismo año.|El fútbol|Los semáforos con música
+¿Qué no pueden tirar los grandes supermercados de Francia?|Comida que aún se puede comer|Deben donarla.|El pan del día anterior a los patos|Los quesos sin nombre
+¿Qué salsa limitó Francia en los comedores escolares en 2011?|El kétchup|Solo se permite con platos como las patatas fritas.|La mayonesa con ajo|La barbacoa
+¿Qué nombre obligó a cambiar un juez de Nueva Zelanda a una niña?|Talula Baila el Hula de Hawái|Ella decía a sus amigos que se llamaba K.|Princesa Tostadora Siete|Miércoles Sin Falta
+¿Qué estuvo restringido por ley en Japón de madrugada hasta 2015?|Bailar en las discotecas|La norma era de 1948.|Cantar en el metro|Comer fideos en la calle
+¿Qué no debes pisar jamás en Tailandia?|Un billete o una moneda|Llevan la imagen del rey.|La sombra de un monje|Una cáscara de coco
+¿Qué objeto para bebés es ilegal vender en Canadá?|El andador con ruedas|Por los accidentes en escaleras.|El sonajero metálico|El chupete con luz
+¿Qué prohibió en 1954 el alcalde de Châteauneuf-du-Pape, en Francia?|Que aterrizaran platillos volantes|Quien aterrice en sus viñedos se queda sin nave.|Que lloviera en domingo|Hablar mal del vino
+¿Qué mascota está prohibida en Longyearbyen, en el Ártico noruego?|El gato|Para proteger a los pájaros.|El husky|El loro
+¿Qué no verás en las carreteras de Hawái porque está prohibido?|Vallas publicitarias||Surfistas haciendo autostop|Puestos de piña
+¿Qué no puede circular por la isla Mackinac, en Estados Unidos?|Los coches|Van a caballo y en bici desde 1898.|Los perros sin sombrero|Los patinetes de madera
+¿Qué llegó a estar controlado por ley en Australia Occidental hasta 2016?|La venta de patatas|Había una oficina de la patata.|El largo de los bañadores|El precio de los koalas de peluche
+¿Qué mascota estuvo prohibida en Reikiavik durante décadas?|El perro|Hasta los años ochenta.|El periquito|El caballo enano
+¿Qué puedes acabar en la cárcel por cortar en Arizona?|Un cactus saguaro|Está protegido.|El agua de una fuente|Una señal de la Ruta 66
+¿Por qué puede multarte Portofino, en Italia, en ciertas zonas?|Por pararte demasiado a hacer fotos|Hay zonas rojas en temporada alta.|Por llevar chanclas de noche|Por pedir piña en la pizza
+¿Qué puede rechazar un comercio de Canadá si le pagas con ello?|Demasiadas monedas pequeñas|La ley limita cuántas valen en un solo pago.|Billetes doblados|Monedas con reinas viejas
+@Historia
+¿Cuánto duró la guerra entre el Reino Unido y Zanzíbar de 1896?|Menos de una hora|Unos 38 minutos.|Exactamente trece días|Una noche de luna llena
+¿Qué robaron los de Módena en la guerra contra Bolonia de 1325?|Un cubo de madera|Todavía lo conservan.|Un cerdo premiado|La campana del vecino
+¿Con quién se llama «de los Pasteles» una guerra de 1838?|Entre Francia y México|Un pastelero francés pidió dinero por los destrozos en su local.|Entre Austria y Suiza|Entre dos barrios de Lisboa
+¿Qué vendió el estafador Victor Lustig en 1925?|La Torre Eiffel|Como chatarra.|El Big Ben|La estatua de la Libertad por piezas
+¿Dónde está hoy el Puente de Londres del siglo XIX?|En Arizona|Lo compró un empresario y lo montó en el desierto.|En el fondo del Támesis|En un parque de Dubái
+¿Cuánto iba a durar en pie la Torre Eiffel?|Veinte años|La salvó su utilidad como antena.|Un verano|Hasta la muerte de Eiffel
+¿A qué artista interrogaron por el robo de la Mona Lisa?|A Picasso|La tenía un antiguo empleado del Louvre.|A Matisse|A Monet
+¿Cómo hizo parte de la maratón olímpica de 1904 el primero que llegó a la meta?|En coche|Lo descalificaron, claro.|A caballo|En los hombros de su hermano
+¿Qué truco usó Parmentier para que los franceses quisieran patatas?|Ponerles guardias|La gente las robaba creyendo que eran un tesoro.|Pintarlas de dorado|Decir que curaban la calvicie
+¿Quién llevó tacones por primera vez en Europa por moda?|Los hombres|Venían de los jinetes persas.|Las monjas|Los carteros
+¿Qué se alquilaba en el siglo XVIII para presumir en las fiestas inglesas?|Una piña|Costaba una fortuna.|Un pavo real|Un primo francés
+¿A quién contrataban algunos nobles ingleses para vivir en su jardín?|A un ermitaño|A veces no podía cortarse el pelo ni las uñas.|A un poeta mudo|A un cazador de topos con uniforme
+¿Para qué usaban gafas oscuras los jueces de la antigua China?|Para que no se les notara la expresión||Para dormir en los juicios|Para no ver a sus parientes
+¿Qué hizo el emperador Diocleciano al retirarse?|Cultivar coles|Le pidieron que volviera y presumió de huerto.|Montar una taberna|Aprender a tocar la flauta
+¿De qué se quejó Julio César cuando lo secuestraron unos piratas?|De que pedían poco rescate|Les hizo subirlo.|De la cama|De que cantaban mal
+¿Qué animales viajaron en globo antes que las personas?|Una oveja, un pato y un gallo|En Versalles, en 1783.|Dos gatos y un mono|Un cerdo y tres palomas
+¿Qué animal mandó Francia al espacio en 1963?|Una gata|Félicette volvió sana y salva.|Un caracol de Borgoña|Un caniche
+¿Qué vigilaba la primera webcam del mundo?|Una cafetera|Para no levantarse si estaba vacía.|Una puerta trasera|Un acuario
+¿Qué se vendió primero en eBay?|Un puntero láser roto|El comprador los coleccionaba.|Un peluche sin ojo|Una silla de oficina
+¿Qué se ve en el primer vídeo de YouTube?|Los elefantes de un zoo|«Me at the zoo», de 2005.|Un gato tocando el piano|Una boda desde la última fila
+¿Qué producto pasó primero por un lector de código de barras?|Un paquete de chicles|En Ohio, en 1974.|Una lata de sopa|Una bolsa de naranjas
+¿Qué decía el primer SMS de la historia?|«Feliz Navidad»|Se envió el 3 de diciembre de 1992.|«¿Me recibes?»|«Hola, mamá»
+¿Qué encontraron en 1947 dentro de un ordenador averiado?|Una polilla|La pegaron en el cuaderno como primer «bug» real.|Un bocadillo|Un botón de camisa
+¿Por cuánto vendió su 10 % de Apple el tercer fundador?|Por 800 dólares|Ronald Wayne se fue a los doce días.|Por un coche usado|Por un millón y una bici
+¿Por qué hay un trozo de Minnesota separado del resto por Canadá?|Por un mapa mal dibujado|Es el Ángulo del Noroeste.|Por una apuesta entre generales|Por un río que cambió de sitio
+¿Qué universidad es más antigua que el Imperio azteca?|Oxford|Ya había clases hacia 1096.|Harvard|La Sorbona de Marsella
+¿Qué es en realidad el Big Ben?|La campana, no la torre||El apellido del arquitecto|El reloj de bolsillo del rey
+@Inventos
+¿Cómo se llamaba Google al principio?|BackRub|O sea, «masaje de espalda».|FindyMac|El Gran Índice
+¿Qué fabricaba Nokia antes de los móviles?|Papel y botas de goma|Empezó en 1865 con una papelera.|Violines y quesos|Trineos
+¿De qué eran los primeros juguetes de Lego?|De madera||De corcho|De pan duro barnizado
+¿De qué es LEGO uno de los mayores fabricantes del mundo?|De neumáticos|Pequeñitos, eso sí.|De cepillos|De escaleras
+¿Para qué se creó el juego que dio lugar al Monopoly?|Para criticar a los caseros ricos|Lo inventó Elizabeth Magie.|Para enseñar a sumar a los presos|Para vender hoteles
+¿Qué era el muelle Slinky antes de ser un juguete?|Una pieza para barcos|Se cayó de una estantería y echó a andar.|Un somier de muñecas|Un abrelatas
+¿Qué se le derritió a Percy Spencer y le dio la idea del microondas?|Una chocolatina en el bolsillo|Trabajaba con radares.|La suela del zapato|Un bolígrafo
+¿Quién inventó el polo de hielo por accidente?|Un niño de once años|Se dejó un refresco con un palo en el porche.|Un minero de Alaska|Una heladera despistada
+¿Qué llevaba la receta original del 7Up?|Litio|Hasta mediados del siglo XX.|Extracto de pino|Un poco de mostaza
+¿Qué significa Häagen-Dazs?|Nada|Se la inventaron en Nueva York para que sonara danesa.|«Nieve de abuela»|«Dos hermanos»
+¿Qué eran los fundadores de Adidas y Puma?|Hermanos peleados|Dividieron el pueblo entero.|Zapateros de circo|Compañeros de celda
+¿Qué hizo Volvo con el cinturón de tres puntos?|Dejar que todos lo copiaran|Ha salvado muchísimas vidas.|Venderlo solo en Suecia|Usarlo primero en ovejas
+¿Qué fabricaba Peugeot antes que coches?|Molinillos de café y de pimienta|Y los de pimienta siguen a la venta.|Acordeones|Camas plegables
+¿Por qué es blanco el muñeco de Michelin?|Porque los neumáticos eran claros|El negro llegó más tarde.|Porque es un fantasma|Porque la tinta era cara
+¿Por qué regalan KitKat a los estudiantes japoneses?|Porque suena a «seguro que ganas»|«Kitto katsu».|Porque trae las respuestas|Porque lo receta el médico
+¿Qué se inventó antes, el fax o el teléfono?|El fax|Se patentó en 1843.|El teléfono, por un día|A la vez, por gemelos
+¿Qué verdura era morada antes de hacerse popular en naranja?|La zanahoria||El calabacín|El nabo
+¿Qué quería tapar la inventora del líquido corrector?|Sus propios errores de mecanógrafa|Bette Nesmith, madre de uno de los Monkees.|Manchas en las paredes|Las canas de su jefe
+¿Qué vendía Gillette antes de inventar la cuchilla desechable?|Tapones de botella|De ahí le vino la idea de usar y tirar.|Sombreros|Biblias de bolsillo
+@Cuerpo
+¿Cuándo eres un poco más alto?|Por la mañana|La columna se aplasta durante el día.|Después de comer|Los días de lluvia
+¿Qué tiene de más un bebé respecto a un adulto?|Huesos|Unos cien, que luego se unen.|Papilas en la nariz|Sangre
+¿Qué uña de la mano suele crecer más deprisa?|La del dedo corazón||La del meñique|La que te muerdes
+¿Qué órgano gasta cerca de una quinta parte de tu energía?|El cerebro||El hígado|La lengua
+¿Qué no puedes hacer a la vez que tragas?|Respirar||Parpadear|Pensar en números
+¿Qué músculo ayuda a que no te deje sordo tu propia voz?|Uno diminuto del oído|El del estribo es el más pequeño del cuerpo.|Uno de la nuca|El de la campanilla
+@Mundo
+¿Qué país tiene la única bandera nacional que no es rectangular ni cuadrada?|Nepal|Son dos triángulos superpuestos.|Bután|Tonga
+¿Qué crece unos centímetros cada verano en París?|La Torre Eiffel|El hierro se dilata.|El Arco del Triunfo|La cola del Louvre
+¿Qué letra no aparece en el nombre inglés de ningún estado de Estados Unidos?|La Q||La Z|La J
+¿Qué país gana dinero gracias a su terminación de internet?|Tuvalu|Es la «.tv».|Andorra|Islandia
+¿Qué lanzan en un campeonato del mundo de Finlandia?|Teléfonos móviles|Se celebró por primera vez en el año 2000.|Tartas congeladas|Maridos
+¿Qué instrumento tocan en el mundial de Oulu, en Finlandia?|Una guitarra invisible|Es el campeonato de «air guitar».|Un serrucho|Un pez seco
+¿Qué organizan cada año en Lopburi, en Tailandia, con toneladas de fruta?|Un banquete para monos|Se comen el decorado.|Una guerra de sandías|Una boda de elefantes
+¿Qué hay en la isla japonesa de Okunoshima?|Cientos de conejos sueltos||Una cárcel para gatos|Solo vending
+¿Qué comen los coreanos para no fallar en el examen de acceso a la universidad?|Un caramelo pegajoso|Para que se les «pegue» el aprobado.|Sopa de algas resbaladiza|Doce uvas
+¿Qué comen los italianos en Nochevieja para atraer el dinero?|Lentejas|Parecen moneditas.|Monedas de chocolate con sal|Doce aceitunas
+¿Qué rompen los daneses contra las puertas de sus amigos en Nochevieja?|Platos|Cuantos más tengas, más te quieren.|Huevos|Botellas de leche
+¿Qué se arroja por el balcón en Nápoles para despedir el año?|Trastos viejos||Zapatos del pie izquierdo|Espaguetis
+¿Qué desierto tiene en realidad más hielo que arena?|La Antártida|Es el desierto más grande del mundo.|El Gobi|El de Atacama
+¿Qué olor describen los astronautas al volver de un paseo espacial?|Carne a la brasa o metal quemado||Lavanda|Goma de borrar
+¿Qué hay en Neptuno y Urano según los científicos?|Lluvia de diamantes|Por la presión sobre el carbono.|Mares de sal|Volcanes de azúcar
+¿Qué tiene una comisaría de Dubái en el garaje?|Coches deportivos de lujo||Camellos eléctricos|Submarinos
+¿Qué país no tiene ríos permanentes?|Arabia Saudí||Portugal|Mongolia
+¿Qué ciudad está en dos continentes?|Estambul||El Cairo|Moscú
+`;(globalThis.BANCO??(globalThis.BANCO={})).g=String.raw`
+@Insultos clásicos|¿Qué le llamas a alguien si le dices «{}»?
+tragaldabas|Comilón
+zascandil|Persona inquieta y poco formal
+pisaverde|Presumido que no da palo al agua
+gaznápiro|Palurdo que se queda embobado
+pelagatos|Pobre diablo sin oficio ni dinero
+cantamañanas|Informal que promete y no cumple
+soplagaitas|Tonto que dice bobadas
+correveidile|Chismoso
+tiralevitas|Pelota
+papanatas|Ingenuo que se lo cree todo
+cenutrio|Torpe y zoquete
+chupóptero|Que cobra sin trabajar
+estafermo|Que se queda parado como un pasmarote
+pazguato|Que se asombra de cualquier cosa
+perillán|Pícaro
+picapleitos|Mal abogado
+matasanos|Mal médico
+chupatintas|Oficinista de poca monta
+destripaterrones|Jornalero del campo, con desprecio
+meapilas|Beato exagerado
+tuercebotas|Futbolista malísimo
+juntaletras|Mal escritor
+bocachancla|Bocazas
+petimetre|Obsesionado con la moda
+badulaque|Necio
+tarambana|Alocado y sin juicio
+rufián|Hombre sin honor que vive del engaño
+mamacallos|Simple y pusilánime
+baldragas|Hombre flojo y sin energía
+echacuervos|Embustero que engatusa a la gente
+mindundi|Don nadie
+@Palabras de médico|¿Qué es, en lenguaje médico, {}?
+un borborigmo|El ruido de tripas
+la epistaxis|Sangrar por la nariz
+el meteorismo|Tener la barriga llena de gases
+la bromhidrosis|El sudor que apesta
+el singulto|El hipo
+la onicofagia|Comerse las uñas
+la tricotilomanía|Arrancarse el pelo
+la rinotilexomanía|Hurgarse la nariz sin poder parar
+el bruxismo|Rechinar los dientes
+el tenesmo|Tener ganas de cagar aunque ya no quede nada
+la melena|Una caca negra por sangre digerida
+la nicturia|Levantarse de noche a mear
+la coluria|Mear muy oscuro
+la esteatorrea|Una caca con demasiada grasa
+la aerofagia|Tragar aire
+la pirosis|El ardor de estómago
+el ptialismo|Babear en exceso
+la polidactilia|Tener dedos de más
+la horripilación|La piel de gallina
+la rinorrea|Moquear sin parar
+la trimetilaminuria|Oler a pescado podrido
+la politelia|Tener pezones de más
+un bezoar|Una bola de pelo o restos en el estómago
+la pediculosis|Tener piojos
+la onicocriptosis|Una uña encarnada
+la somniloquia|Hablar dormido
+los acúfenos|Oír pitidos que no existen
+las miodesopsias|Ver moscas volantes
+la anosmia|No oler nada
+la xerostomía|La boca seca
+la enuresis|Mearse en la cama
+la emesis|Vomitar
+@Manjares|¿Qué es {}?
+el hákarl de Islandia|Tiburón fermentado que huele a amoniaco
+el balut de Filipinas|Huevo con un embrión de pato dentro
+el surströmming de Suecia|Arenque fermentado en lata, famoso por su peste
+el lutefisk de Noruega|Pescado seco tratado con sosa
+el sannakji de Corea|Pulpo troceado que aún se mueve
+los escamoles de México|Larvas y pupas de hormiga
+el kopi luwak de Indonesia|Café sacado de la caca de una civeta
+el kiviak de Groenlandia|Una foca rellena de pájaros fermentados
+el smalahove de Noruega|Cabeza de cordero
+el huitlacoche de México|Un hongo que infecta el maíz
+el fugu de Japón|Un pez con veneno mortal
+el shirako de Japón|Bolsas de esperma de pescado
+el airag de Mongolia|Leche de yegua fermentada
+el beondegi de Corea|Crisálidas de gusano de seda
+el a-ping de Camboya|Tarántulas fritas
+el masato de la Amazonia|Yuca fermentada, tradicionalmente masticada y escupida
+los blodplättar de Suecia|Tortitas de sangre
+las criadillas de España|Testículos de toro o de cordero
+las hormigas culonas de Colombia|Hormigas reina tostadas
+la sopa de nido de golondrina de China|Sopa de saliva seca de pájaro
+las jellied eels de Londres|Anguilas en gelatina
+el cuy de Perú|Cobaya asada
+el natto de Japón|Soja fermentada, babosa y con hilos
+el dinuguan de Filipinas|Guiso de vísceras en sangre de cerdo
+el khash de Armenia|Sopa de patas de vaca
+la salsa garum de los romanos|Tripas de pescado podridas al sol
+el huevo centenario de China|Huevo curado semanas en cal y ceniza
+la andouillette de Francia|Salchicha de tripas que huele a lo que huele
+el zazamushi de Japón|Larvas de insectos de río
+las ostras de las Montañas Rocosas|Testículos de toro fritos
+@Muertes absurdas|¿Cómo murió, según se cuenta, {}?
+el dramaturgo griego Esquilo|Le cayó encima una tortuga|La soltó un águila que confundió su calva con una roca.
+el filósofo Crisipo|De risa, al ver a un burro comer higos
+el rey Pirro de Epiro|Por una teja que le tiró una anciana
+Atila, rey de los hunos|De una hemorragia nasal en su noche de bodas
+Enrique I de Inglaterra|De un atracón de lampreas
+el filósofo Francis Bacon|De una pulmonía por rellenar un pollo de nieve
+el compositor Lully|Por clavarse en el pie el bastón de dirigir
+el rey Adolfo Federico de Suecia|De una cena con catorce postres
+la bailarina Isadora Duncan|Se le enganchó el pañuelo en la rueda del coche
+Carlos II de Navarra, «el Malo»|Ardió envuelto en sábanas empapadas de alcohol
+el legislador griego Dracón|Asfixiado bajo los mantos que le lanzaron como homenaje
+el atleta Milón de Crotona|Devorado con la mano atrapada en un tronco
+el burgomaestre Hans Steininger|Por pisarse la barba, de metro y medio
+el detective Allan Pinkerton|De una infección por morderse la lengua
+el destilero Jack Daniel|De una infección por darle una patada a la caja fuerte
+el abogado Clement Vallandigham|Se disparó al demostrar cómo pudo ocurrir un accidente
+el poeta chino Li Bai|Ahogado al intentar abrazar el reflejo de la Luna
+el pintor Zeuxis|De risa, mirando un retrato que estaba pintando
+el príncipe Felipe de Francia, en 1131|Su caballo tropezó con un cerdo
+Carlos VIII de Francia|De un golpe en la cabeza contra el dintel de una puerta
+Alejandro I de Grecia, en 1920|Del mordisco de un mono
+el vikingo Sigurd el Poderoso|Por el diente de una cabeza cortada que llevaba de trofeo
+Martín I de Aragón|De risa e indigestión
+Qin Shi Huang, primer emperador de China|Por tomar mercurio para ser inmortal
+Bobby Leach, que sobrevivió a las cataratas del Niágara|Por resbalar con una piel de naranja
+William Bullock, inventor de una imprenta rotativa|Atrapado por su propia máquina
+el astrónomo Tycho Brahe|Por no levantarse de la mesa para mear
+@Frases finas|¿Qué quieren decir {}?
+en Francia con «peerse más alto que el culo»|Ser un creído
+en Francia con «tener el culo bordeado de fideos»|Tener muchísima suerte
+en Francia con «mear en un violín»|Hacer algo que no sirve de nada
+en Francia con «encular moscas»|Perderse en detalles ridículos
+en Francia con «tener el culo entre dos sillas»|No saber por qué opción decidirse
+en los Países Bajos con «es como si un angelito te meara en la lengua»|Que está delicioso
+en Alemania con «cagalistillos»|Ser un sabelotodo
+en Alemania con «violín de culo»|Que alguien es idiota
+en Alemania con «el que mea sentado»|Que alguien es un blando
+en Alemania con «tener cara de bofetada»|Que alguien está pidiendo un guantazo
+en Dinamarca con «mearse en los pantalones para entrar en calor»|Que algo solo arregla el problema un rato
+en Inglaterra con «sacar el pis»|Burlarse de alguien
+en Inglaterra con «son las pelotas del perro»|Que algo es buenísimo
+en Inglaterra con «culo de rata»|Que alguien está muy borracho
+en Inglaterra con «hace un frío que congela las pelotas de un mono de bronce»|Que hace un frío horrible
+en Estados Unidos con «¿caga el oso en el bosque?»|Que la respuesta es obvia
+en Estados Unidos con «estar en el arroyo de mierda y sin remo»|Estar en un lío sin salida
+en Italia con «en el culo de la ballena»|Buena suerte
+en Suecia con «cagar en el armario azul»|Meter la pata hasta el fondo
+en Portugal con «vete a peinar monos»|Que los dejes en paz
+en Rusia con «mear agua hirviendo»|Estar entusiasmadísimo
+en China con «bajarse los pantalones para tirarse un pedo»|Hacer algo del todo innecesario
+en Corea con «se enfada el que se tiró el pedo»|Que el culpable es el que más protesta
+en Japón con «apretar el culo después del pedo»|Intentar arreglarlo cuando ya es tarde
+@Animales
+¿Cómo se defiende la rana peluda del Camerún?|Rompiéndose los huesos para sacar garras|Le atraviesan la piel de los dedos.|Vomitando el estómago encima|Comiéndose a su pareja
+¿Qué no puede hacer casi nunca un caballo aunque lo necesite?|Vomitar||Tirarse pedos|Sudar por la frente
+¿Cuánto vivió el pollo Mike después de que le cortaran la cabeza?|Año y medio|Lo alimentaban con cuentagotas y salía de gira.|Tres horas|Una semana y un domingo
+¿Qué miran los científicos para saber la edad de una ballena?|El tapón de cera del oído|Tiene capas, como un árbol.|Las legañas|Los pelos de la nariz
+¿Por dónde mean las langostas?|Por la cara|Lo usan para pelearse y ligar.|Por las pinzas|Por el último par de patas
+¿Qué hace el pepino de mar cuando se asusta?|Echar las tripas por el culo|Luego le crecen otras.|Tirarse un pedo de tinta|Comerse los pies
+¿Quién vive dentro del culo de algunos pepinos de mar?|Un pez|El pez perla entra y sale cuando quiere.|Un pulpo enano|Su propio hijo
+¿Qué comen los bebés koala para poder digerir eucalipto?|Una papilla de caca de su madre||Cera de los oídos|Tierra escupida
+¿Por qué se comen los conejos parte de su caca?|Porque la digieren en dos vueltas||Porque les calma la ansiedad|Para borrar pistas
+¿Con qué dispara el escarabajo bombardero?|Con un chorro hirviendo por el culo|Mezcla dos sustancias que reaccionan.|Con pus|Con sus propios huevos
+¿Cómo se comunican los rinocerontes blancos a distancia?|Con montones de caca comunes|Cada uno deja allí su mensaje.|Con eructos graves|Con pisadas en clave
+¿Con qué llora sangre un lagarto cornudo?|Con los ojos, para espantar coyotes|La lanza a más de un metro.|Con la nariz, si se enfada|Con las encías
+¿Qué lanza el fulmar, un ave marina, a quien se acerca al nido?|Un vómito aceitoso|Apesta y no se va de las plumas.|Pescado entero|Uñas viejas
+¿Qué hace la avispa esmeralda con una cucaracha?|Convertirla en zombi y pasearla por la antena||Usarla de barca|Disfrazarse de ella
+¿Qué le pasa a la hormiga infectada por el hongo Ophiocordyceps?|Trepa, muerde una hoja y le brota un hongo||Se come a la reina|Baila hasta morir
+¿Qué hace un parásito con la lengua de algunos peces?|Se la come y ocupa su lugar||La tiñe de azul|La pone a vibrar
+¿Con qué se limpian las orejas las jirafas?|Con la lengua||Con la cola del vecino|Con ramas de acacia afiladas
+¿Cómo ayuda un murciélago vampiro a un amigo hambriento?|Vomitándole sangre en la boca|Y se acuerdan de quién les debe una.|Prestándole un ala|Mordiéndose él mismo
+¿Qué hacen las moscas domésticas antes de comer algo sólido?|Escupirle jugos encima||Mearlo|Bailar en círculo
+¿Qué cría lleva pegada en la espalda el sapo de Surinam?|Las suyas, que le salen de la piel||Las de otro sapo|Renacuajos muertos
+¿Qué hace el cuco con los huevos del nido donde nace?|Tirarlos fuera||Pintarlos|Empollarlos con cariño
+¿Por qué se les pone blanca la caca a las hienas?|Por tantos huesos como comen|Es calcio.|Por el polvo de la sabana|Por beber leche de cabra
+¿Qué usan los búhos cavadores para decorar la entrada de su casa?|Estiércol|Atrae escarabajos, que se comen.|Vómito seco|Ratones colgados
+¿Qué huele a palomitas con mantequilla?|El pis del binturong|Es un animal del sudeste asiático.|El sobaco del tejón|La caca del canguro
+¿Qué huele a vainilla y sale de cerca del culo del castor?|El castóreo|Se ha usado en perfumes y como aroma.|El sudor de la cola|Su cera de oídos
+¿De qué vomita una ballena que vale una fortuna en perfumería?|Ámbar gris|Lo produce el cachalote en el intestino.|Coral azul|Grasa rosa
+¿Qué hace un chimpancé enfadado en un zoo con lo que tiene a mano?|Lanzarte caca||Llorar con lágrimas|Meterse el dedo en el ojo
+¿Qué hace un tiburón cuando se traga algo que le sienta mal?|Sacar el estómago por la boca|Lo enjuaga y se lo vuelve a tragar.|Chocarse contra una roca|Comerse un pepino de mar
+¿Cómo dan a luz algunas moscas de la carne?|Sueltan gusanos vivos directamente||Explotan|En pleno vuelo y gritando
+¿Cuántos culos puede tener el gusano marino Ramisyllis?|Cientos|Tiene una cabeza y un cuerpo ramificado.|Dos y medio|Uno en cada ojo
+¿Qué le falta a la mayoría de los ácaros de tu cara, según se creyó durante años?|El culo|Un estudio de 2022 lo encontró por fin.|La boca|Las patas de atrás
+@Leyes
+¿Por qué te pueden multar en un baño público de Singapur?|Por no tirar de la cadena||Por silbar|Por tardar más de diez minutos
+¿Qué ganaron unos vecinos de Taiwán por recoger cacas de perro?|Boletos para un sorteo de oro|Pasó en Nuevo Taipéi en 2011.|Entradas de cine|Un perro
+¿Qué analizan en algunas ciudades para multar a dueños de perros?|El ADN de las cacas|Se ha hecho, por ejemplo, en Tel Aviv y en varias ciudades de España.|La marca del pienso|El pelo del dueño
+¿Qué enviaba Brunete, en Madrid, a los dueños incívicos en 2013?|La caca de su perro en una caja|Decía «objeto perdido».|Una foto con un dedo acusador|Un payaso
+¿Qué hizo ilegal en 2012 el pueblo italiano de Falciano del Massico?|Morirse|No tenían sitio en el cementerio.|Eructar en misa|Heredar deudas
+@Historia
+¿Qué usaban los romanos para limpiarse en las letrinas?|Una esponja en un palo, compartida||Hojas de laurel|El dedo de un esclavo y arena
+¿Con qué se enjuagaban la boca algunos romanos?|Con orina|El amoniaco blanquea. La portuguesa era famosa.|Con vinagre y cenizas de rata|Con sangre de gallo
+¿Qué impuesto puso el emperador Vespasiano?|Uno sobre la orina|De ahí «el dinero no huele».|Uno sobre los pedos en público|Uno sobre las barbas sucias
+¿Qué cargo era un honor en la corte de Enrique VIII?|Limpiarle el culo al rey|Se llamaba «mozo del taburete».|Probarle las bragas|Cortarle los pelos de la nariz
+¿Con qué se hacía el pigmento «marrón momia»?|Con momias de verdad|Se usó en pintura hasta el siglo XX.|Con caca de camello|Con sangre seca de buey
+¿Qué se tomaba como medicina en la Europa del siglo XVII?|Polvo de momia||Uñas de verdugo|Moco de elefante
+¿Con qué organizaban fiestas algunos victorianos ricos?|Con una momia que desenvolvían||Con un cadáver invitado a cenar|Con ratas amaestradas
+¿De dónde sacaban muchos dientes para dentaduras tras Waterloo?|De los soldados muertos||De los caballos|De los presos, a cambio de vino
+¿Qué usaba George Washington en su dentadura postiza?|Dientes humanos y marfil|No era de madera.|Madera de cerezo|Balas fundidas
+¿Qué pasó en el Gran Hedor de Londres de 1858?|El Támesis olía tanto que pararon el Parlamento|Gracias a eso hicieron las alcantarillas.|Explotó un barco de queso|Prohibieron comer col
+¿Quién cayó a un pozo de caca en Erfurt en 1184?|Decenas de nobles|Se hundió el suelo durante una reunión con el rey.|El obispo y su mula|Un ejército entero
+¿Qué catapultaban a veces en los asedios medievales?|Animales y cadáveres podridos||Colmenas vacías y caca de paloma pintada|Curas enemigos
+¿Qué usó Persia contra los egipcios en Pelusio, según una leyenda?|Gatos|Los egipcios no querían hacerles daño.|Vómito de hiena|Cerdos en llamas
+¿Con qué espantaban a los elefantes de guerra en la Antigüedad?|Con cerdos ardiendo|Lo cuentan autores romanos.|Con pedos de buey|Con espejos y orina
+¿Qué curaban los médicos medievales mirando y a veces probando?|La orina del paciente||Los mocos|El sudor del cura
+¿Qué metían por el culo para reanimar ahogados en el Londres del XVIII?|Humo de tabaco|Había kits junto al Támesis.|Una anguila|Agua bendita templada
+¿Qué se bebían los romanos para curar la epilepsia?|Sangre de gladiador||Bilis de león|Sudor de caballo
+¿Con qué pagaban en parte a algunos verdugos?|Con la ropa y la grasa de los ajusticiados|La grasa se vendía como ungüento.|Con entradas para el teatro|Con cabezas usadas
+¿Qué tatuó un griego en la cabeza rapada de un esclavo, según Heródoto?|Un mensaje secreto|Esperó a que creciera el pelo.|Un chiste verde|La cara de su suegra
+¿Qué dice el chiste más antiguo que se conoce, de Sumeria?|Va de una mujer que se tira un pedo|Tiene casi 4.000 años.|Va de un borracho y un burro|Va de un rey sin pantalones
+¿Qué hay escrito en muchas paredes de Pompeya?|Insultos y guarradas|También «aquí cagó» alguien.|Recetas de ratón|Deudas de juego con dibujos de culos
+¿Qué cortaron a Galileo y hoy está en un museo?|Un dedo|Está en Florencia.|La oreja derecha|Un pezón
+¿Qué robaron de Einstein al hacerle la autopsia?|El cerebro|El médico se lo llevó en un tarro.|Los bigotes|Los dedos de los pies
+¿Qué le cortaron al cadáver de Napoleón, según se cuenta?|El pene|Acabó comprándolo un urólogo estadounidense.|La nariz|El ombligo
+¿Qué guardó durante años la viuda de sir Walter Raleigh en una bolsa?|La cabeza de su marido||Sus uñas|Sus calzones de la ejecución
+¿Qué hicieron con el cadáver de Oliver Cromwell?|Desenterrarlo para ahorcarlo y decapitarlo||Rellenarlo de paja|Casarlo por poderes
+¿Qué hizo con su amada muerta el rey Pedro I de Portugal, según la leyenda?|Coronarla reina|Es la historia de Inés de Castro.|Convertirla en estatua de cera|Cenar con ella los viernes
+¿Qué hacía Diógenes en plena plaza, según cuentan?|Masturbarse|Dijo que ojalá el hambre se quitara frotando la barriga.|Afeitar gatos|Vender su saliva
+¿Por qué oreja empezó una guerra entre Inglaterra y España?|Por la del capitán Jenkins|La enseñó en un tarro, según se cuenta.|Por la de Felipe V|Por la de un perro inglés
+¿Con qué blanqueaban la cara las damas del siglo XVI?|Con plomo|Les destrozaba la piel.|Con harina de hueso y mocos|Con caca de gorrión nada más
+¿De qué hacían cejas postizas algunos ingleses del siglo XVIII, según los satíricos?|De piel de ratón||De pelo de axila|De moho seco
+¿En qué hacían sus necesidades mientras recibían visitas algunos reyes franceses?|En una silla con orinal||En la chimenea|En una bota dorada
+¿Qué película se estrenó el año de la última ejecución con guillotina en Francia?|La guerra de las galaxias|1977.|Ben-Hur|Lo que el viento se llevó
+¿En qué trajeron a casa el cadáver del almirante Nelson?|En un barril de brandy|La leyenda dice que los marineros bebieron de él.|En sal y hielo robado|En una alfombra turca
+@Famosos
+¿De qué iban muchas cartas de Mozart a su prima?|De caca y pedos||De recetas de pichón|De lo feo que era Haydn
+¿Qué olor necesitaba el poeta Schiller para escribir?|El de manzanas podridas|Las guardaba en un cajón.|El de sus pies|El de pescado frito
+¿Qué se comía Darwin en un club de la universidad?|Animales raros|Probó hasta búho.|Escarabajos vivos en cerveza|Velas
+¿Qué se metió Newton alrededor del ojo para estudiar la vista?|Una aguja gruesa|La apretó contra el fondo de la cuenca.|Pimienta|Un gusano de luz
+¿Qué se bebió el médico Barry Marshall para demostrar la causa de las úlceras?|Un caldo de bacterias|Ganó el Nobel.|Vómito de cerdo|Ácido con limón
+¿Qué artista vendió latas de «Mierda de artista»?|Piero Manzoni|En 1961, al precio del oro.|Andy Warhol|Joan Miró
+¿Qué presentó Marcel Duchamp como obra de arte?|Un urinario||Un bidé con peces|Su propio diente
+¿Qué comía el francés Michel Lotito, «Monsieur Mangetout»?|Metal, hasta una avioneta||Zapatos de famosos|Tierra de cementerio
+¿Qué tragaba y vomitaba Hadji Ali en sus espectáculos?|Queroseno y agua, en orden|Apagaba el fuego que él mismo encendía.|Peces de colores con nombre|Botones de colores
+¿Qué coleccionaba el doctor Chevalier Jackson?|Objetos que la gente se había tragado|Hay más de 2.000 en Filadelfia.|Mocos de presidentes|Dientes con chicle
+¿Qué hacía con su orina el alquimista Hennig Brand en 1669?|Hervirla para sacar oro|Descubrió el fósforo.|Pintar cuadros|Venderla como colonia
+¿Qué comió Werner Herzog tras perder una apuesta?|Su zapato|Lo cocinó y hay un documental.|Una cucaracha gigante|El guion entero
+@Cuerpo
+¿Qué hay más o menos tanto como células propias en tu cuerpo?|Bacterias||Pelos muertos|Huevos de ácaro
+¿Qué vive casi seguro en tus pestañas y tu cara?|Unos ácaros|Se llaman Demodex y salen de noche.|Pulgones|Un hongo que brilla
+¿De qué está hecho buena parte del olor de tus pedos?|De compuestos de azufre||De metano, que apesta|De proteínas de tu última siesta
+¿Qué produce tu cuerpo a razón de cerca de un litro al día?|Saliva||Cera|Bilis de los ojos
+¿Qué haces con casi todos los mocos que produces?|Tragártelos||Sudarlos|Reabsorberlos por la oreja
+¿Qué le da el color marrón a la caca?|Restos de glóbulos rojos viejos||El café|El hierro de las verduras
+¿Qué huele raro después de comer espárragos?|El pis|Pero no todo el mundo puede olerlo.|Las axilas|El ombligo
+¿Cómo se cura a veces una infección intestinal grave?|Con un trasplante de caca|Funciona muy bien contra una bacteria concreta.|Con cera de oveja|Con lamer cobre
+¿Para qué se usan todavía gusanos en algunos hospitales?|Para limpiar heridas|Solo se comen lo muerto.|Para el estreñimiento|Para coser la piel
+¿Para qué se usan todavía sanguijuelas en cirugía?|Para que circule la sangre en dedos reimplantados||Para quitar tatuajes|Para adelgazar
+¿Qué le quita el hipo a alguien, según un premio Ig Nobel?|Un dedo en el culo|Se publicó como caso médico.|Un puñetazo en la frente|Oler sus zapatos
+¿Qué encontraron unos científicos que facilitaba expulsar piedras del riñón?|Subirse a una montaña rusa|Mejor en los asientos de atrás.|Hacer el pino|Tragar imanes
+¿Qué hace el cuerpo de un muerto que asusta a los forenses novatos?|Soltar gases y sonidos||Abrir el ojo izquierdo|Seguir digiriendo una semana
+¿Qué parece que crece después de morir, pero no crece?|Las uñas y el pelo|Es la piel, que se retrae.|La nariz|Los dientes
+¿Qué se puede formar en algunos cadáveres en sitios húmedos?|Una especie de jabón|Se llama adipocira.|Un queso azul|Setas comestibles
+¿Cuánto pis tardan en echar casi todos los mamíferos grandes, del perro al elefante?|Unos 21 segundos||Un minuto justo|Lo que dura un bostezo
+@Inventos
+¿Para quién era la muñeca alemana que inspiró a Barbie?|Para adultos, como regalo de broma|Se llamaba Bild Lilli.|Para médicos en prácticas|Para espantar pájaros
+¿A qué se dedicaba el señor Thomas Crapper, cuyo apellido suena a «cagador»?|A vender váteres|Es real, aunque no inventó el váter.|A fabricar chocolate|A enterrar gente
+¿Qué prometía como gran ventaja una marca de papel higiénico en 1935?|Que no tenía astillas||Que se podía comer|Que no hacía ruido
+¿Qué usaban en Estados Unidos antes del papel higiénico, colgado en la letrina?|El catálogo de Sears||Un gato|Panochas de lana
+¿De qué se hace un papel que se vende en Tailandia y Sri Lanka?|De caca de elefante||De piel de serpiente|De algas del váter
+¿Con qué café carísimo compite el kopi luwak?|Con uno que pasa por elefantes|Se llama Black Ivory.|Con uno masticado por monjes|Con uno tostado en estiércol
+¿De qué hacía ladrillos un proyecto de la Universidad de Ciudad del Cabo?|De orina humana|Usa bacterias.|De vómito seco|De uñas
+¿Qué beben reciclado los astronautas?|Su pis y su sudor|«El café de ayer es el de mañana», bromean.|Lágrimas|Agua del radiador
+¿Qué llevaban algunos ataúdes del siglo XIX por si acaso?|Una campana, por si te enterraban vivo||Un bocadillo y agua|Un desatascador
+¿Qué se han dejado en la Luna los astronautas?|Bolsas con caca|Unas 96, entre caca, pis y vómito.|Un bocadillo|Los calzoncillos de Armstrong
+@Cine y música
+¿Qué enseñó «Psicosis» que apenas se veía en el cine de Hollywood?|Un váter funcionando||Un sobaco peludo|Un muerto en el armario
+¿Con qué hicieron la sangre de la ducha de «Psicosis»?|Con sirope de chocolate||Con salsa barbacoa|Con tinta de calamar
+¿Con qué hicieron el vómito de «El exorcista»?|Con puré de guisantes||Con aguacate y yogur|Con pintura de dedos
+¿Con qué ruido hicieron los pasos de E. T.?|Con gelatina en una toalla húmeda||Con babosas|Con un pañal lleno
+¿Con qué se grabaron ruidos de dinosaurio en «Parque Jurásico»?|Con tortugas apareándose|Eran los velocirraptores.|Con eructos de Spielberg|Con un retrete roto
+¿Qué premio se da a los peores del cine cada año?|El Razzie, una frambuesa||El Oscar de caca|El Váter de Oro
+¿Con qué olía el cine en el sistema Smell-O-Vision de 1960?|Con olores que soltaban las butacas||Con calcetines de actores|Con incienso robado
+@Mundo
+¿Qué hay en un museo de Delhi muy querido por los niños?|Retretes|El museo Sulabh.|Mocos históricos|Zapatos apestosos
+¿Qué se exhibe en un museo de Malmö, en Suecia?|Comida asquerosa|La entrada es una bolsa para vomitar.|Tumores famosos|Ropa interior perdida
+¿Qué lanzan en un concurso de Beaver, en Oklahoma?|Cacas de vaca secas||Cerdos de goma con pis|Dentaduras
+¿Qué hace el Tió, el tronco navideño catalán, cuando le pegan con palos?|Cagar regalos||Escupir turrón|Tirarse pedos de anís
+¿Qué hace la figurita catalana del «caganer»?|Cagar en el belén||Mear al rey Baltasar|Vomitar cava
+¿Qué pueblo de Jaén tiene un nombre que da vergüenza decir?|Guarromán||Cagueta de la Sierra|Mocosa del Rey
+¿Cómo se llama un pueblo de Llanes, en Asturias?|Poo||Pedo|Cacota
+¿Qué se tiran a la cabeza en la fiesta de Ibi, en Alicante, cada 28 de diciembre?|Harina y huevos|Son Els Enfarinats.|Caca de cabra|Vísceras
+¿Qué sacan de la tumba para vestirlos en Toraja, en Indonesia?|A sus muertos||A sus búfalos|A sus enemigos
+¿Qué se hace con los muertos en un funeral celestial tibetano?|Dárselos de comer a los buitres||Lanzarlos en cometa|Congelarlos en una cumbre
+¿Qué se puede hacer con tus cenizas en varias empresas del mundo?|Un diamante||Un queso|Un perfume de herencia
+¿De qué forma se hacen ataúdes en Ghana?|De pez, avión o botella|Según la vida del difunto.|De váter dorado siempre|De boca abierta
+¿Qué hay en la iglesia de Sedlec, en Chequia?|Una lámpara hecha de huesos humanos||Un cura embalsamado que saluda|Un órgano de calaveras que eructa
+¿Dónde están las momias sentadas de los capuchinos?|En Palermo|Hay miles, vestidas.|En un bar de Oslo|En Soria
+¿Qué escupen a distancia en un concurso de Moncoutant, en Francia?|Caracoles vivos||Dientes de ajo|Mocos
+¿Qué escupen en un concurso sudafricano?|Caca de antílope|Se llama «bokdrol spoeg».|Sangre de toro|Garrapatas
+¿Qué se bebe con un dedo de pie humano dentro en Dawson, en Canadá?|Un cóctel|El Sourtoe Cocktail.|El agua bendita|Una sopa de boda
+`;(globalThis.BANCO??(globalThis.BANCO={})).p=String.raw`
+@Filias|¿Qué le pone a alguien con {}?
+agalmatofilia|Las estatuas y los maniquíes
+podofilia|Los pies
+tricofilia|El pelo
+axilismo|Las axilas
+dacrifilia|Ver llorar
+formicofilia|Que le caminen insectos por el cuerpo
+galactofilia|La leche materna
+maieusofilia|Las embarazadas
+olfactofilia|Los olores corporales
+salirofilia|Ver a alguien sucio o despeinado
+sitofilia|Jugar con comida
+estigmatofilia|Los tatuajes y los piercings
+urolagnia|El pis
+altocalcifilia|Los tacones altos
+capnolagnia|Ver fumar
+claustrofilia|Los espacios muy pequeños
+climacofilia|Caerse por las escaleras
+dendrofilia|Los árboles
+eproctofilia|Los pedos
+gerontofilia|Las personas mucho mayores
+hirsutofilia|El vello corporal
+hematolagnia|La sangre
+knismolagnia|Las cosquillas
+macrofilia|Los gigantes
+microfilia|La gente diminuta
+mecanofilia|Los coches y las máquinas
+nasofilia|Las narices
+odontofilia|Los dientes
+psicrofilia|Pasar frío
+pirofilia|El fuego
+retifismo|Los zapatos
+estenolagnia|Los músculos
+timofilia|El oro y la riqueza
+narratofilia|Las palabras guarras
+actirastia|Los rayos del sol
+espectrofilia|Los fantasmas
+teratofilia|Los monstruos
+pigofilia|Los culos
+hibristofilia|Los criminales
+vorarefilia|La idea de comerse a alguien o de ser comido
+iatronudia|Desnudarse delante del médico
+amomaxia|Hacerlo en un coche aparcado
+agorafilia|Hacerlo en lugares públicos
+hifefilia|El tacto de algunas telas
+melolagnia|La música
+crematistofilia|Que le saquen el dinero
+ablutofilia|Los baños y las duchas
+candaulismo|Enseñar a su pareja desnuda a otros
+alopelia|Ver a otros llegar al orgasmo
+@Falsos amigos|¿Qué significa {}?
+«coger» en Argentina|Tener sexo
+«concha» en Argentina|Vulva
+«pico» en Chile|Pene
+«polla» en Chile|Lotería o quiniela|Hubo una empresa pública llamada Polla Chilena.
+«bicho» en Puerto Rico|Pene
+«papaya» en Cuba|Vulva
+«cachar» en Perú|Tener sexo
+«tirar» en Colombia|Tener sexo
+«pisar» en Guatemala|Tener sexo
+«telo» en Argentina|Un hotel por horas|Es «hotel» al revés.
+«arrecho» en Colombia|Excitado
+«arrecho» en Venezuela|Muy enfadado
+«chichis» en México|Tetas
+«chucha» en Colombia|Olor a sobaco
+«fanny» en el inglés británico|Vulva
+«poto» en Chile|Culo
+«forro» en Argentina|Condón
+«lolas» en Argentina|Tetas
+«chaqueta» en México|Paja, además de prenda
+«acabar» en Argentina|Llegar al orgasmo
+«garchar» en Argentina|Echar un polvo
+«pichula» en Chile|Pene
+«fajar» en México|Magrearse
+«franelear» en Argentina|Sobarse con ropa
+«apretar» en Costa Rica|Darse el lote
+«cuca» en Venezuela|Vulva
+«chimba» en Colombia|Vulva, o algo buenísimo
+«singar» en Cuba|Tener sexo
+«culear» en Chile|Tener sexo
+«pito» en Chile|Un porro
+«pinga» en Cuba|Pene
+«preservative» en inglés|Conservante de alimentos
+«excited» en inglés|Emocionado, sin nada sexual
+«rubber» en inglés americano|Condón, y en el británico, goma de borrar
+«gode» en francés coloquial|Un consolador
+@Palabras picantes|¿Qué significa «{}»?
+yogar|Tener sexo, en castellano antiguo
+sicalíptico|Erótico y picante
+lupanar|Un burdel
+mancebía|Un burdel, en el Siglo de Oro
+hetaira|Una cortesana de la antigua Grecia
+onanismo|Masturbación
+priapismo|Una erección que no baja|Es una urgencia médica.
+concupiscencia|Deseo desordenado de placeres
+barragana|La amante que vivía con el señor
+calipigia|De nalgas hermosas
+poliandria|Tener varios maridos
+rijoso|Que anda siempre caliente
+salaz|Muy inclinado a la lujuria
+himeneo|Una boda
+polución nocturna|Un sueño húmedo
+refocilarse|Recrearse en algo grosero
+amancebarse|Vivir en pareja sin casarse
+merkin|Una peluca para el pubis|Es un término inglés del siglo XVII.
+epectasis|Morir durante el orgasmo
+tribadismo|Frotarse los genitales entre mujeres
+pompoir|Apretar los músculos de la vagina para dar placer
+erotomanía|Creer que alguien está loco por ti sin estarlo
+turgente|Hinchado y firme
+voluptuoso|Que da o busca placer
+celestina|Alcahueta que arregla amoríos
+pilingui|Prostituta, en jerga antigua
+carabina|Quien acompaña a una pareja para que no pase nada
+irse de picos pardos|Irse de juerga con prostitutas
+@Animales
+¿Cómo fecunda el chinche macho a la hembra?|Le clava el pene en la barriga||Le escupe en la boca|Por la oreja
+¿Qué hace a veces la mantis hembra durante el sexo?|Se come la cabeza del macho|Y él sigue a lo suyo.|Se duerme|Llama a otra
+¿Qué forma tiene el pene del cerdo?|De sacacorchos||De cuchara|De trébol
+¿Qué tiene el pene del gato que hace gritar a la gata?|Espinitas||Ventosas|Veneno
+¿Qué tiene dentro del pene un perro y tú no?|Un hueso||Un muelle de cartílago|Dos uretras
+¿Qué animal tiene el hueso del pene más grande entre los que viven hoy?|La morsa|Puede pasar de medio metro.|El hipopótamo|El oso hormiguero
+¿Cuánto puede medir el pene de una ballena azul?|Más de dos metros||Doce metros justos|Lo mismo que su lengua
+¿Qué le pasa al zángano tras aparearse con la abeja reina?|Se le arranca el pene y muere||Lo nombran rey|Se queda ciego
+¿Qué hace el pulpo argonauta macho con su «pene»?|Lo suelta y nada hasta la hembra||Lo guarda en una concha|Lo cambia de color
+¿Para qué usan los delfines su pene además del sexo?|Para tocar y explorar objetos||Para frenar|Para pescar sardinas
+¿Qué tiene el gorila, pese a su tamaño, muy pequeño?|El pene|Unos pocos centímetros.|El ombligo|Las ganas
+¿Con qué canta el insecto acuático Micronecta scholtzi?|Frotando el pene contra la barriga|Suena altísimo para su tamaño.|Con el ano|Con los testículos de cascabel
+¿Qué hace a veces la babosa banana tras el sexo?|Comerse el pene de su pareja||Fumarse una hoja|Enrollarse tres días
+¿Cómo lo hacen las babosas leopardo?|Colgadas de un hilo de moco|Con penes azules entrelazados.|Dentro de una seta|Boca abajo y peleando
+¿Qué tiene la hiena manchada hembra?|Un clítoris tan grande que parece un pene|Y pare a través de él.|Dos vaginas dentadas|Bigotes en el pubis
+¿Cuántas veces puede aparearse un león en un día de celo?|Decenas|Cada vez dura menos de un minuto.|Una y gracias|Siete, siempre siete
+¿Qué hicieron los pingüinos Roy y Silo en el zoo de Nueva York?|Formar pareja y criar a una hija|Eran dos machos.|Fugarse con un pelícano|Montar un trío con el cuidador
+¿Qué hacen algunas lagartijas de cola de látigo, si solo hay hembras?|Se montan entre ellas y tienen crías clonadas||Se casan con serpientes|Se masturban con ramas
+¿Cuántos penes tiene una serpiente macho?|Dos|Usa uno cada vez.|Ninguno|Uno en la cola y otro en la boca
+¿Qué forman las serpientes de jarretera para aparearse?|Una bola de decenas de machos y una hembra||Una fila por edades|Un círculo perfecto
+¿Qué puede hacer una dragona de Komodo sin macho?|Tener crías||Cambiar de sexo cada martes|Fingir el celo con barro
+¿Qué hace el pez payaso macho cuando muere la hembra dominante?|Se convierte en hembra||Se queda célibe|Se come a sus hijas
+¿Cómo se turnan los peces hamlet durante el sexo?|Hacen de macho y de hembra por turnos||Uno mira y otro cronometra|Por orden alfabético
+¿Qué le lleva a veces la araña macho Pisaura a la hembra?|Un regalo envuelto en seda|Algunos meten basura dentro.|Una pata suya|Flores secas
+¿Qué hace la araña de espalda roja macho en pleno sexo?|Lanzarse a la boca de la hembra||Atarla a la telaraña|Llamar a su hermano
+¿De qué color busca objetos el pergolero satinado para ligar?|Azules|Incluidos tapones y pajitas.|Rojos|Transparentes
+¿Qué paso baila el saltarín cabecirrojo para seducir?|El moonwalk||La conga|El twist con una pata
+¿Qué hace el caballito del diablo con el pene antes de fecundar?|Sacar el semen del rival||Afilarlo|Mojarlo en polen
+¿Qué hacen las moscas de la fruta macho rechazadas?|Beber más alcohol|Se publicó en la revista Science.|Pegarse con una pared|Cortejar a una uva
+¿Qué tiene de récord una mosquita de la fruta?|El espermatozoide más largo, de casi 6 centímetros|Mucho más que su cuerpo.|El polvo más largo, de una semana|El pene más pesado
+¿A quién cortejaban unos avestruces de granja, según un estudio premiado?|A los humanos que los cuidaban||A los coches rojos|A las estufas
+¿Con qué intentan aparearse algunos escarabajos australianos?|Con botellas de cerveza|Por el color y los bultitos.|Con mangos|Con orejas de perro
+¿Qué les pusieron a unas ratas para medir su vida sexual?|Pantaloncitos de poliéster|Ganó un Ig Nobel.|Perfume francés|Películas mudas
+¿Qué se ha visto hacer a los murciélagos de la fruta durante el coito?|Sexo oral|Así dura más.|Fumar hojas|Aplaudir con las alas
+¿Por qué «pagarían» zumo unos macacos en un experimento?|Por ver traseros de hembras||Por un masaje|Por dormir solos
+¿A cambio de qué tienen sexo algunas pingüinas de Adelia?|De piedras para el nido||De pescado sin raspa|De que él las cubra del viento
+¿A quién ayudó la Viagra en un estudio con jet lag?|A los hámsteres|Se recuperaban antes.|A los loros|A los pilotos de cometas
+¿Cuántas vaginas tiene un canguro hembra?|Tres|Dos para el semen y una para parir.|Una con dos puertas|Ninguna, usa la bolsa
+¿Qué forman los equidnas machos detrás de una hembra?|Un trenecito que dura semanas||Una pirámide|Un corro de llantos
+¿Quién ayudó a salvar su especie a base de sexo?|La tortuga gigante Diego|Tuvo cientos de crías.|El panda Paco|El lince Romeo
+¿Qué forma tiene el pene de la zarigüeya?|De tenedor de dos puntas||De llave inglesa|De ocho
+¿Con qué enamoran los ratones a las ratonas?|Cantando en ultrasonidos||Con pedorretas|Con bailes de cola
+¿Qué no deja dormir a los dueños de casas flotantes de California?|El zumbido de un pez que busca pareja||Los polvos de las focas|El roncar de los pelícanos
+¿Con qué se intentó aparear Sirocco, un loro kakapo famoso?|Con la cabeza de un zoólogo|En pleno rodaje de la BBC.|Con un peluche de la reina|Con un helicóptero
+¿Cuánto dura al año el celo de una panda gigante?|Dos o tres días||Todo el invierno|Una hora, a medianoche
+¿De quién se enamoró la grulla Walnut?|De su cuidador|Tuvieron que simular el cortejo.|De un flamenco de plástico|De su reflejo
+¿Cómo seducen las langostas hembra?|Orinando hacia la guarida del macho||Quitándose una pinza|Con chasquidos de cola
+¿Con qué se perfuma la barba un macho cabrío en celo?|Con su propia orina||Con romero|Con leche agria
+¿Dónde pueden aparearse los vencejos?|En pleno vuelo||Bajo el agua|Solo en campanarios
+¿A quién engaña la flor de la orquídea abeja?|A abejas macho que intentan montarla||A la reina, para robarle miel|A los colibríes viudos
+¿Qué hace la luciérnaga Photuris hembra con machos de otra especie?|Les hace señales de ligue y se los come||Les apaga la luz|Los adopta
+¿Qué son los caracoles de jardín en cuanto al sexo?|Macho y hembra a la vez||Asexuales|Machos hasta los dos años
+¿Cómo ligan los hipopótamos macho?|Esparciendo caca con la cola||Con serenatas de noche|Regalando nenúfares
+¿Qué le hace el pato macho a la hembra que ella contrarresta?|Tiene pene en espiral y ella vagina en espiral contraria||Le canta y ella se tapa|La pica y ella muda el pico
+¿Qué hacen los albatros de Laysan hembra cuando faltan machos?|Formar pareja entre ellas||Criar gaviotas|Volar hasta Japón
+¿Cuánto dura el coito del mosquito común?|Segundos||Toda la noche|Tres picaduras
+¿Qué hace la rata topo desnuda reina con las demás hembras?|Las deja sin fertilidad||Les elige novio|Las viste
+@Ciencia
+¿Cuánto dura de media un polvo, según un estudio con cronómetro en cinco países?|Unos cinco minutos y medio|Sin contar los preliminares.|Diecinueve minutos|Cuarenta segundos
+¿Qué puede destapar el orgasmo, según un Ig Nobel de 2021?|La nariz|Casi tanto como un espray, durante una hora.|Los oídos|Las arterias de los pies
+¿Dónde se acostaron varias parejas para un estudio publicado en 1999?|Dentro de una resonancia magnética||En una cámara frigorífica|En una noria
+¿Qué ayudó a más parejas a llegar al orgasmo en un pequeño estudio holandés?|Llevar calcetines|Tenían los pies fríos en el laboratorio.|Escuchar jazz|Cenar arenques
+¿Qué tienen los hombres sanos varias veces cada noche?|Erecciones|Aunque no sueñen con sexo.|Orgasmos secos|Sudores del bigote
+¿A qué fluido puede tener alergia una persona?|Al semen||A su propia saliva|Al sudor ajeno, siempre los lunes
+¿Qué siente mucha gente después del sexo sin motivo aparente?|Tristeza|Se llama disforia poscoital.|Frío en los dientes|Ganas de limpiar
+¿Qué es la sexsomnia?|Tener sexo dormido||Soñar siempre con tu ex|Dormirse en pleno polvo
+¿Qué zona del cerebro es vecina de la de los genitales?|La de los pies|Quizá explique algún fetiche.|La de los codos|La del olfato
+¿Quién ganaba más propinas en los días fértiles, según un Ig Nobel?|Las bailarinas de striptease||Las camareras de hotel|Las taxistas
+¿Qué puede conservarse más tiempo de pie con un poco de Viagra?|Un ramo de flores||Un castillo de naipes|Un suflé
+¿Qué hacen algunas personas cada vez que piensan en sexo?|Estornudar||Hipar en do mayor|Llorar por un ojo
+¿Qué te puedes fracturar aunque no tenga hueso?|El pene||La lengua|El lóbulo
+¿Dónde tienen orgasmos algunas mujeres sin buscarlos?|En el gimnasio|Con abdominales. Lo llaman «coregasm».|En el dentista|En los atascos
+¿Qué provocaba orgasmos en unos pocos pacientes que tomaban clomipramina?|Bostezar||Rascarse|Comer queso
+¿A qué gesto se parece mucho la cara de orgasmo, según varios estudios?|A la de dolor||A la de estornudar con vergüenza|A la de sacar una foto
+¿Qué azúcar lleva el semen?|Fructosa|Es la gasolina de los espermatozoides.|Miel|Lactosa
+¿Cuánto tarda en fabricarse un espermatozoide?|Más de dos meses||Una noche|Nueve minutos
+¿Por qué cuelgan los testículos fuera del cuerpo?|Para estar más fríos||Para hacer contrapeso|Para que se vean
+¿Qué tiene el clítoris que mucha gente no sabe?|Casi todo está por dentro||Solo crece hasta los doce|Cambia de lado
+¿En qué siglo se describió con detalle moderno el clítoris completo?|A finales del XX|La uróloga Helen O'Connell, en 1998.|En el XV|En el III antes de Cristo
+¿Qué bebida tiene una acidez parecida a la de una vagina sana?|El vino|Es bastante ácida, y así debe ser.|La leche|El agua con gas de limón
+¿Qué contiene la palabra latina «vagina» en origen?|Vaina de espada||Puerta del cielo|Copa pequeña
+¿De qué palabra griega viene «orquídea»?|De testículo|Por la forma de las raíces.|De labio|De beso
+¿Qué significa «pene» en latín, en origen?|Cola||Lanza|Dedo gordo
+¿Qué fruta comparte palabra con los testículos en náhuatl?|El aguacate||El tomate|El plátano
+¿Qué significa «gimnasio» en origen?|Sitio donde se está desnudo||Casa del sudor|Lugar de hombres solos
+¿Qué quiere decir «la pequeña muerte» en francés?|El orgasmo||La siesta después|El divorcio
+¿Qué puede hacer un feto varón en el útero?|Tener una erección|Se ve en ecografías.|Eyacular|Ronronear
+¿Qué testículo suele colgar más?|El izquierdo||El derecho|El que elijas de niño
+@Historia
+¿De qué trabajó Casanova al final de su vida?|De bibliotecario|En un castillo de Bohemia.|De cura|De vendedor de corsés
+¿Qué desayunaba Casanova, según sus memorias?|Decenas de ostras||Un huevo de ganso crudo|Chocolate con ajo
+¿Para qué usaron condones muchos soldados en el desembarco de Normandía?|Para tapar el cañón del fusil||Para guardar cartas en la boca|Como tirachinas
+¿Qué colgaban los romanos al cuello de los niños contra el mal de ojo?|Un pene con alas o sin ellas||Un pezón de bronce|Un diente de prostituta
+¿Cómo preferían los penes los escultores griegos?|Pequeños|El grande era de brutos y sátiros.|Con lazo|Siempre a la izquierda
+¿Con quién estaba el presidente francés Félix Faure cuando murió?|Con su amante|En el palacio del Elíseo, en 1899.|Con dos monjas|Con un cocinero desnudo
+¿Qué contó la reina Victoria en su diario tras la boda?|Que la noche había sido maravillosa||Que se durmió|Que el novio era aburridísimo
+¿A quién recomendaba Benjamin Franklin como amante en una carta?|A mujeres mayores|Decía que eran muy agradecidas.|A viudas suecas|A actrices calvas
+¿De qué hablan unas cartas muy subidas de James Joyce a Nora?|De los pedos de ella||De sus rodillas|De hacerlo en una iglesia griega
+¿Qué estudiaba Alfred Kinsey antes de estudiar el sexo?|Avispas|Reunió cientos de miles.|Volcanes|Sellos
+¿Para qué se anunciaba el masajeador Magic Wand de Hitachi?|Para dolores de espalda||Para batir huevos|Para despegar papel pintado
+¿Para qué creía Sylvester Graham que servía su dieta de pan integral?|Para quitar el deseo sexual|De ahí las galletas Graham.|Para agrandar el pecho|Para tener hijos rubios
+¿Qué invento temían algunos médicos del XIX que excitara a las mujeres?|La bicicleta||El teléfono|La máquina de coser a pilas
+¿Cómo paran una guerra las mujeres en la comedia «Lisístrata»?|Con una huelga de sexo||Acostándose con el enemigo|Escondiendo la ropa
+¿De qué trata la mayor parte del Kama Sutra?|De cómo vivir bien, no de posturas||De plantas medicinales|De peleas de elefantes
+¿Para qué enseñaban el pecho las prostitutas en un puente de Venecia?|Para atraer clientes|Se llama Ponte delle Tette.|Para parar góndolas oficiales|Para celebrar el carnaval
+¿Qué exageraba la armadura de Enrique VIII?|El bulto de la entrepierna||Los pezones|El culo
+¿Qué hay de cierto en los cinturones de castidad medievales?|Muy poco: casi todos son posteriores||Los usaban los hombres|Se alquilaban
+¿Qué debía hacer un marido acusado de impotente en algunos juicios franceses?|Demostrar que podía ante testigos||Correr desnudo|Medirse ante notario
+¿Qué hay dibujado en unas fichas romanas llamadas espintrias?|Escenas de sexo|No se sabe bien para qué servían.|Precios de pescado|Culos de emperadores
+¿De qué ave se declaró enamorado Nikola Tesla?|De una paloma||De una cacatúa|De una gallina ciega
+¿Qué buscó el joven Freud diseccionando cientos de anguilas?|Los testículos||El alma|El punto G
+¿Qué observó Leeuwenhoek en su microscopio en 1677?|Su propio semen|Lo recogió tras estar con su mujer, aclaró.|Una ladilla bailando|Un beso
+¿Qué creían ver algunos sabios dentro del espermatozoide?|Un hombrecito encogido||Una llama|La cara del padre
+¿Qué les puso Spallanzani a unas ranas en el siglo XVIII?|Pantalones|Para probar que hacía falta el semen.|Faldas|Un cinturón de castidad con llave
+¿Qué se hizo operar varias veces Marie Bonaparte?|El clítoris, para acercarlo a la vagina|No funcionó.|El ombligo, para borrarlo|Los labios, para besar mejor
+¿Con qué animal se hacían pruebas de embarazo hasta los años sesenta?|Con ranas|Si ponían huevos, positivo.|Con canarios|Con caracoles
+¿De qué planta salieron las hormonas de la primera píldora?|De un ñame mexicano||Del regaliz|De la patata morada
+¿Qué faltaba en la portada del primer Playboy?|La fecha|Hefner no sabía si habría un segundo.|El precio|La modelo
+¿En qué formato se editó Playboy para no ver las fotos?|En braille||En morse|En cinta de casete para camioneros mudos
+¿Por qué se llama así el bikini?|Por un atolón donde probaban bombas||Por su inventor, Luigi Bikini|Porque son dos piezas
+¿Quién se atrevió a posar con el primer bikini?|Una bailarina de desnudo|Las modelos se negaban.|La mujer del inventor|Una monja retirada
+¿Por qué condenaron a Mae West a diez días de cárcel en 1927?|Por una obra titulada «Sex»||Por besar a un juez|Por ir sin medias
+¿Qué fingió Hedy Lamarr en la película «Éxtasis», de 1933?|Uno de los primeros orgasmos del cine||Un parto|Una boda con dos hombres
+¿A qué ciudad francesa iban los españoles en autobús a ver cine erótico en los setenta?|A Perpiñán||A Lyon|A Lourdes
+¿Qué única película clasificada X ganó el Oscar a la mejor?|«Cowboy de medianoche»||«Emmanuelle»|«El último tango en París»
+¿Qué daban a algunos samuráis para la buena suerte?|Estampas eróticas||Bragas de su abuela|Un condón de seda
+¿Qué hay pintado en las paredes del gran burdel de Pompeya?|Posturas sexuales||Los nombres de los morosos|Precios en culos
+¿Qué guardaba Lord Byron de sus amantes?|Vello púbico, en sobres|Eso se cuenta de su archivo.|Medias usadas en tarros|Un zapato de cada una
+¿Qué le gustaba al sexólogo Havelock Ellis?|Ver orinar a mujeres||Oler libros|Bailar con maniquíes
+¿Qué hacían con las brujas, según el «Malleus Maleficarum»?|Las acusaban de robar penes|Uno los guardaba en un nido.|Las casaban con curas|Les medían los pezones los sábados
+¿Qué significan las letras de Durex?|Durabilidad, fiabilidad y excelencia, en inglés||Duro y exquisito|El apellido del dueño
+¿Qué idea con condones se le atribuye a la CIA en la Guerra Fría?|Lanzar unos enormes con la etiqueta «mediano»|Para acomplejar a los soviéticos. Es una anécdota sin confirmar.|Hinchar submarinos falsos|Pasar mensajes en su interior
+¿Para qué servían unos anillos con pinchos del siglo XIX?|Para impedir erecciones nocturnas||Para depilarse|Para sujetar las medias
+@Mundo
+¿Para qué sirve una app muy usada en Islandia antes de ligar?|Para ver si sois primos||Para medir el frío|Para pedir permiso a los elfos
+¿Qué pedía a las parejas una campaña turística danesa de 2014?|Que tuvieran más sexo en vacaciones|«Hazlo por Dinamarca».|Que se besaran en el metro|Que adoptaran vikingos
+¿Para qué da fiesta la región rusa de Uliánovsk cada 12 de septiembre?|Para que la gente haga bebés|Hubo premios como coches y neveras.|Para divorciarse gratis|Para presumir de bigote
+¿Qué tiene enorme el gigante dibujado en Cerne Abbas, en Inglaterra?|Una erección|Mide más de diez metros.|La nariz|Los pezones
+¿Qué parte de la tumba de Victor Noir, en París, está gastada de tanto tocarla?|La entrepierna|Dicen que da fertilidad.|El culo|El bigote
+¿Qué hay en un parque de Samcheok, en Corea del Sur?|Decenas de esculturas de penes||Tetas de musgo|Parejas de cera
+¿Qué se bendice y se come en Tirnavos, en Grecia, por carnaval?|Penes de pan y de barro||Bragas de hojaldre|Un cerdo con liguero
+¿Qué ofrecen a la diosa Tuptim en un santuario de Bangkok?|Penes de madera||Sujetadores|Cartas verdes
+¿Qué máquina puso Bonn en la calle en 2011 para las prostitutas?|Un parquímetro para pagar impuestos||Un secador|Un cajero de condones con música
+¿Qué abrió Zúrich en 2013 para el trabajo sexual?|Cabinas para coches||Un barco de cristal|Un tranvía nocturno
+¿Qué se puede pagar en algunos cafés de Japón?|Dormir abrazado a alguien, sin sexo||Que te insulten desnudo|Oler zapatos
+¿Cómo se llamaba hasta 2021 el pueblo austriaco de Fugging?|Fucking|Les robaban los carteles.|Porning|Nippel
+¿Cómo se llama una ciudad del suroeste de Francia que hace mucha gracia?|Condom||Tetaux|Orgasme-sur-Mer
+¿Cómo se llama un pueblo de Terranova, en Canadá?|Dildo|Significa «consolador».|Big Nipples|Wet Bottom Hill
+¿Cómo se llama un pueblo amish de Pensilvania?|Intercourse|«Coito».|Virgin Farm|Hot Lips
+¿Cómo se llama una montaña de Garmisch, en Alemania?|Wank|En inglés británico, «paja».|Tittenberg|Popo
+¿Cómo se llama una parroquia de Cospeito, en Lugo?|Vilapene||Follaría|O Carallo Novo
+¿Qué lleva puesto la gente en el «No Pants Day» del metro?|Ropa normal, pero sin pantalones||Solo calcetines|Un pantalón en la cabeza
+¿Qué está prohibido comprar en Tailandia, aunque haya barrios famosos?|Juguetes sexuales||Condones de colores|Lencería roja
+¿Qué da suerte llevar puesto en Nochevieja en Italia y en España?|Ropa interior roja||Nada debajo|El calzoncillo del revés y sudado
+¿Para qué estrenan ropa interior amarilla en Nochevieja en varios países de América?|Para tener dinero||Para casarse en abril|Para que vuelva un ex
+@Cultura
+¿Qué escondía bajo una cortina verde el dueño de «El origen del mundo»?|Un cuadro de una vulva|Lo pintó Courbet.|Una estatua con dos penes|Las cartas de Sade
+¿Qué taparon con hojas de parra durante siglos en el Vaticano?|Los genitales de las estatuas||Las axilas de los santos|Las tetas de las sirenas
+¿Cómo llamaron a Daniele da Volterra por tapar desnudos de Miguel Ángel?|«Il Braghettone», el de los calzones||El Monje Ciego|El Capador
+¿Qué usaba el Victoria and Albert Museum para no escandalizar a la reina?|Una hoja de parra para la copia del David|Se la ponían en las visitas reales.|Una cortina de terciopelo|Una enagua
+¿Qué escribió el Marqués de Sade en la Bastilla?|«Los 120 días de Sodoma»|En un rollo de papel de doce metros.|Un libro de cocina|Rezos a la Virgen
+¿Qué premio literario se dio en Londres durante años?|El de la peor escena de sexo||El del beso más largo|El del título más guarro
+¿Qué canción de 1969 fue condenada por el Vaticano por sus gemidos?|«Je t'aime… moi non plus»||«Venus»|«Sugar, Sugar»
+¿Qué censuró Facebook a varios usuarios por error?|Estatuas y cuadros con desnudos||Fotos de codos|Recetas con plátanos
+¿Qué evitaban enseñar en la tele americana de los sesenta en «Mi bella genio»?|El ombligo||Las rodillas|La lengua
+¿Qué palabra no podían decir al principio en «I Love Lucy»?|Embarazada||Divorcio|Cama
+¿En qué se convirtió Zeus para acostarse con Leda?|En cisne||En pastor|En lluvia de queso
+¿De dónde nació Afrodita, según Hesíodo?|De los genitales cortados de Urano||De un beso de Zeus|Del sudor de una ninfa
+¿Qué le pasaba siempre a Príapo, dios griego de los huertos?|Tenía una erección permanente||Se dormía en los polvos|Le crecían tetas en verano
+@Curiosidades
+¿Cuántos «penes» tiene un tiburón macho?|Dos||Ninguno: usa la aleta|Uno que gira
+¿Dónde se aparean los peces gruñón de California?|En la playa, fuera del agua|Aprovechan la marea alta.|Dentro de una botella|En la boca de una ballena
+¿A qué se parece la seta «Phallus impudicus»?|A un pene apestoso||A una teta con sombrero|A un culo peludo
+¿Qué quemaba la hija de Darwin para que no lo vieran las criadas?|Setas con forma de pene||Cartas verdes de su padre|Dibujos de monos en celo
+¿Por qué se llama «Clitoria» una planta de flores azules?|Porque su flor recuerda a una vulva|Linneo no se cortaba.|Por su descubridora, Clito Ria|Porque se daba a los novios
+¿Qué sabor de helado comparte origen con la palabra «vagina»?|La vainilla|Las dos vienen de «vaina».|La vainica de limón|El de avellana
+¿Qué alquilaba el doctor James Graham a parejas del Londres del XVIII?|Una cama con música y electricidad|La Cama Celestial prometía hijos perfectos.|Un armario para amantes|Una bañera con anguilas
+¿Cuánto tardaron en consumar su matrimonio Luis XVI y María Antonieta?|Unos siete años|Tuvo que ir a hablar con ellos el hermano de ella.|Una semana justa|Tres intentos y un susto
+¿Por qué se anuló la boda de Enrique VIII con Ana de Cleves?|Porque no llegó a acostarse con ella|Alegó que no le atraía.|Porque roncaba en alemán|Porque ella era más alta
+¿Qué se ponían como anticonceptivo algunas mujeres del antiguo Egipto?|Caca de cocodrilo|Mezclada en una pasta.|Un escarabajo de oro|Miga de pan con cerveza
+¿Cómo se besan los bonobos?|Con lengua||Solo en la frente|Mordiéndose la nariz
+¿De qué animal es uno de los penes fósiles más antiguos que se conocen?|De un crustáceo diminuto|Tiene unos 425 millones de años.|De un tiranosaurio|De un mamut tímido
+`;var j=[["f","Famosos","¿Qué manualidad hacía Taylor Swift en Navidad con sus amigas?","Bolas de nieve caseras","Con tarros de cristal, purpurina y adornos antiguos. Lo contó en 2011.",["Jerséis para sus gatos","Velas con olor a guitarra"]],["f","Famosos","¿En qué tipo de granja pasó su infancia Taylor Swift?","En una de árboles de Navidad","Estaba en Pensilvania, y le dedicó una canción.",["En una de avestruces","En una de calabazas gigantes"]],["f","Famosos","¿Qué cargo le ofrecieron a Einstein en 1952 y rechazó?","Presidente de Israel","Dijo que no tenía experiencia en tratar con la gente.",["Alcalde de Nueva York","Director de un circo"]],["f","Famosos","¿De qué trabajaba Harrison Ford antes de triunfar en el cine?","De carpintero","Hacía muebles y reformas en Los Ángeles.",["De peluquero canino","De vendedor de colchones"]],["f","Famosos","¿Qué trabajo de verano tuvo Christopher Walken a los 16 años?","Aprendiz de domador de leones","Trabajaba con una leona llamada Sheba.",["Doble de manos en anuncios","Repartidor de hielo en patines"]],["f","Famosos","¿Qué compró Nicolas Cage y tuvo que devolver a Mongolia?","Un cráneo de dinosaurio","Era de un tarbosaurio robado. Él no lo sabía.",["La silla de Gengis Kan","Un camello disecado"]],["f","Famosos","¿En qué se doctoró Brian May, guitarrista de Queen?","En astrofísica","Su tesis trata sobre el polvo del sistema solar.",["En historia del queso","En odontología"]],["f","Famosos","¿Qué concurso cuenta Dolly Parton que perdió?","Uno de imitadores de Dolly Parton","Se presentó de incógnito y casi nadie la aplaudió.",["Uno de comer sandías","Uno de cantar a la tirolesa"]],["f","Famosos","¿Qué logotipo de golosina diseñó Salvador Dalí?","El de Chupa Chups","La margarita es suya, de 1969.",["El de los Sugus","El de Conguitos"]],["f","Famosos","¿Qué estudió Rowan Atkinson, el actor de Mr. Bean?","Ingeniería eléctrica","Tiene un máster por Oxford.",["Derecho marítimo","Para ser cura"]],["f","Famosos","¿Qué era Steve Buscemi antes de ser actor?","Bombero","En Nueva York, durante cuatro años.",["Profesor de aeróbic","Árbitro de tenis"]],["f","Famosos","¿Qué aprendió a hacer la futura Isabel II en la Segunda Guerra Mundial?","Arreglar motores de camión","Se formó como conductora y mecánica del ejército.",["Descifrar mensajes en morse","Domar palomas mensajeras"]],["f","Famosos","¿Qué mascota se llevó el poeta Lord Byron a la universidad?","Un oso","El reglamento de Cambridge prohibía los perros, no los osos.",["Un pavo real","Una tortuga con ruedas"]],["f","Famosos","¿Dónde se guardan los cuadernos de Marie Curie?","En cajas forradas de plomo","Siguen siendo radiactivos.",["En una bodega de vino","En un submarino"]],["f","Famosos","¿Cómo se llamaba provisionalmente «Yesterday», de los Beatles?","Huevos revueltos","«Scrambled Eggs», hasta que Paul encontró la letra.",["Mi vecino Tom","Zapatos mojados"]],["f","Famosos","¿Qué ayudó a inventar la actriz Hedy Lamarr?","Un sistema para guiar torpedos por radio","El salto de frecuencia, precursor de técnicas inalámbricas actuales.",["El secador de pelo plegable","El semáforo para barcos"]],["f","Famosos","¿Qué probaba Roald Dahl en el colegio, años antes de escribir sobre chocolate?","Chocolatinas nuevas de Cadbury","La fábrica las enviaba a los alumnos para que las puntuaran.",["Paracaídas de juguete","Sopas de sobre para el ejército"]],["f","Famosos","¿Qué patentó el escritor Mark Twain?","Una tira ajustable para la ropa","Se parece mucho al cierre del sujetador.",["Un tintero que no se vuelca","Una gorra con ventilador"]],["g","Famosos","¿Qué parte del cuerpo perdió el astrónomo Tycho Brahe en un duelo?","Un trozo de nariz","Llevó una prótesis de metal toda la vida.",["Una oreja","Dos dedos del pie"]],["g","Famosos","¿Sobre qué escribió un ensayo muy serio Benjamin Franklin?","Sobre los pedos","Proponía investigar cómo hacer que olieran bien.",["Sobre la caspa de los reyes","Sobre los ronquidos de su suegra"]],["g","Famosos","¿Qué frase grosera tituló Mozart en un canon musical?","«Lámeme el culo»","«Leck mich im Arsch», de 1782.",["«Tu madre desafina»","«Huele a violinista»"]],["g","Famosos","¿Cómo se ganaba la vida la estrella del Moulin Rouge «Le Pétomane»?","Tirándose pedos en el escenario","Imitaba cañonazos y tocaba melodías.",["Comiéndose sombreros","Bailando dentro de un barril"]],["g","Famosos","¿Qué pidió el filósofo Jeremy Bentham que hicieran con su cadáver?","Vestirlo y exponerlo","Sigue sentado en una universidad de Londres.",["Lanzarlo desde un globo","Enterrarlo de pie con su loro"]],["g","Famosos","¿Qué hizo Buzz Aldrin antes que nadie en la Luna?","Pis","Dentro del traje, claro.",["Estornudar","Tropezarse"]],["g","Inventos","¿Dónde está enterrada parte de las cenizas del creador del bote de Pringles?","En un bote de Pringles","Lo pidió él y sus hijos lo cumplieron.",["Bajo la fábrica de patatas","En un campo de golf"]],["f","Leyes","¿Qué mascota no puedes tener sola en Suiza?","Una cobaya","La ley la considera un animal social.",["Un gato mayor de diez años","Un caracol"]],["f","Leyes","¿Qué golosina está prohibido vender en Singapur?","El chicle","Solo se permiten algunos con uso terapéutico.",["El regaliz negro","Las nubes de azúcar"]],["f","Leyes","¿A quién está prohibido dar de comer en Venecia?","A las palomas","Hay multa, incluso en la plaza de San Marcos.",["A los gondoleros de servicio","A los gatos de los puentes"]],["f","Leyes","¿Qué no puedes llevar en muchos yacimientos arqueológicos de Grecia?","Tacones altos","Dañan el mármol. Se prohibieron en 2009.",["Paraguas de colores","Sandalias con calcetines"]],["f","Leyes","¿Qué ropa es ilegal en Barbados, incluso para niños?","La de camuflaje","Está reservada a los militares.",["La de color amarillo chillón","Las camisetas de piratas"]],["f","Leyes","¿Qué prohibió Roma en 2005 a los dueños de peces?","Tenerlos en peceras redondas","La misma norma obligaba a pasear al perro.",["Ponerles nombre de emperador","Dejarlos solos en agosto"]],["f","Leyes","¿Qué bebida estuvo prohibida en Islandia hasta 1989?","La cerveza","El 1 de marzo todavía se celebra su vuelta.",["El café con leche","La leche de reno"]],["f","Leyes","¿Qué dulce infantil no se puede vender en Estados Unidos en su versión clásica?","El huevo Kinder Sorpresa","La ley no permite meter un juguete dentro de un dulce.",["El algodón de azúcar azul","Las piruletas con silbato"]],["f","Leyes","¿Por qué te pueden multar en una autopista alemana?","Por quedarte sin gasolina","Se considera una parada evitable.",["Por llevar el coche sucio","Por cantar con la ventanilla bajada"]],["g","Leyes","¿Con quién te puedes casar en Francia si lo autoriza el presidente?","Con una persona muerta","Hay que demostrar que ya queríais casaros.",["Con tu cuñada, pero solo en martes","Con alguien en coma"]],["g","Leyes","¿Qué es delito manejar «en circunstancias sospechosas» en el Reino Unido?","Un salmón","Lo dice la Ley del Salmón de 1986.",["Una tetera","Un saco de abono"]],["f","Animales","¿Qué forma tiene la caca del wombat?","De cubo","Así no rueda cuando marca su territorio.",["De estrella","De espiral perfecta"]],["f","Animales","¿Qué hacen algunas nutrias marinas para no separarse mientras duermen?","Se cogen de la mano","También se enrollan en algas.",["Se atan los bigotes","Se silban por turnos"]],["f","Animales","¿Qué tiene un pulpo por triplicado?","El corazón","Dos bombean hacia las branquias y uno al resto.",["El estómago","La lengua"]],["f","Animales","¿Qué regala un pingüino de Adelia para enamorar?","Una piedra","La necesitan para el nido. A veces la roban.",["Un pez sin cabeza","Una pluma suya"]],["f","Animales","¿De qué color es el líquido que protege la piel del hipopótamo?","Rojo","Funciona como crema solar y antibiótico.",["Azul turquesa","Plateado"]],["f","Animales","¿Con qué saborea la comida una mariposa?","Con las patas","Prueban la hoja al posarse.",["Con las alas","Con los ojos"]],["f","Animales","¿Qué lleva en las pinzas el cangrejo boxeador?","Anémonas vivas","Las agita como pompones para defenderse.",["Trozos de coral afilado","A sus crías"]],["f","Animales","¿Qué recuerdan los cuervos durante años?","La cara de quien les hizo daño","Y avisan a los demás cuervos.",["La matrícula de los coches","Su primer nido"]],["f","Animales","¿Con qué se orienta de noche el escarabajo pelotero?","Con la Vía Láctea","Se comprobó poniéndoles gorritas para taparles el cielo.",["Con el olor de su madre","Con el eco de la pelota"]],["f","Animales","¿Qué puede hacer la medusa Turritopsis cuando está herida?","Volver a su fase juvenil","Por eso la llaman la medusa inmortal.",["Partirse en dos y discutir","Cambiar de sexo"]],["f","Animales","¿Qué tienen los koalas casi iguales a los nuestros?","Las huellas dactilares","Cuesta distinguirlas incluso con microscopio.",["Los ronquidos","Las muelas del juicio"]],["f","Animales","¿Qué usan los delfines para llamarse entre ellos?","Un silbido propio, como un nombre","Responden cuando oyen el suyo.",["Golpes de cola en clave","Burbujas en forma de aro"]],["g","Animales","¿Para qué baja el perezoso del árbol una vez por semana?","Para hacer caca","Se juega la vida cada vez.",["Para estirar las piernas","Para lavarse las uñas"]],["g","Animales","¿Cómo parece que se comunican los arenques por la noche?","Con pedos","El estudio ganó un premio Ig Nobel.",["Con guiños","Con eructos de colores"]],["g","Animales","¿De qué está hecha parte de la arena blanca de algunas playas tropicales?","De caca de pez loro","Muerde coral y lo expulsa hecho arena.",["De dientes de tiburón","De caspa de foca"]],["g","Animales","¿Cómo se refrescan las patas algunos buitres?","Meándose encima","Orina y heces se evaporan y les bajan la temperatura.",["Metiéndolas en barro","Soplándose por turnos"]],["g","Animales","¿Cómo defiende el zorzal real su nido?","Bombardeando con caca","Lo hacen en grupo y con buena puntería.",["Fingiendo un infarto","Escupiendo gusanos"]],["g","Animales","¿Por dónde puede respirar la tortuga del río Fitzroy?","Por el culo","Así aguanta días bajo el agua.",["Por las uñas","Por el caparazón"]],["g","Animales","¿Qué hace el hipopótamo macho con la cola mientras hace caca?","La gira como un ventilador","Así reparte bien el mensaje.",["Se tapa la nariz","La usa de abanico para ligar"]],["g","Animales","¿Qué hacen algunas libélulas para librarse de un macho pesado?","Hacerse las muertas","Se dejan caer y esperan a que se vaya.",["Presentarle a su hermana","Arrancarle un ala"]],["f","Historia","¿Cuál es el animal nacional de Escocia?","El unicornio","Aparece en su escudo desde la Edad Media.",["La oveja negra","El monstruo del lago Ness"]],["f","Historia","¿Contra qué animales perdió una «guerra» Australia en 1932?","Contra los emús","El ejército fue con ametralladoras y no pudo con ellos.",["Contra los conejos","Contra los canguros"]],["f","Historia","¿Qué trajo Liechtenstein de su última guerra, según la leyenda?","Un soldado de más","Se fueron 80 y, según se cuenta, volvieron 81.",["Una receta de fondue","La bandera equivocada"]],["f","Historia","¿Qué inundó Boston en 1919?","Melaza","Reventó un depósito y la ola fue mortal.",["Tinta de periódico","Sopa de almeja"]],["f","Historia","¿Qué no podían dejar de hacer decenas de vecinos de Estrasburgo en 1518?","Bailar","Se conoce como la epidemia de baile.",["Reírse","Contar hasta diez"]],["f","Historia","¿Para qué se vendía el kétchup en la década de 1830?","Como medicina","Lo anunciaban para la indigestión.",["Como pintura para muebles","Como cebo para pescar"]],["f","Historia","¿Qué animal fue soldado del ejército polaco en la Segunda Guerra Mundial?","Un oso","Se llamaba Wojtek y ayudaba con la munición.",["Un ganso","Una cabra con casco"]],["f","Historia","¿Con qué despertaban a los obreros británicos antes del despertador?","Disparando guisantes a la ventana","Otros usaban una caña larga. Era un oficio.",["Soltando gallos en la calle","Con un violín en la puerta"]],["f","Historia","¿De qué creía estar hecho el rey Carlos VI de Francia?","De cristal","No dejaba que lo tocaran por miedo a romperse.",["De mantequilla","De humo"]],["f","Historia","¿Por qué daban medallas olímpicas entre 1912 y 1948, además de deportes?","Por obras de arte","Pintura, escultura, música, literatura y arquitectura.",["Por el mejor bigote","Por animar en la grada"]],["f","Historia","¿Qué se afeitaban los egipcios cuando moría su gato, según Heródoto?","Las cejas","Era una señal de luto en toda la casa.",["La mitad de la cabeza","El brazo derecho"]],["g","Historia","¿Con qué blanqueaban la ropa los romanos?","Con orina","La recogían en vasijas por la calle.",["Con leche de burra","Con cerebro de cabra"]],["g","Historia","¿Qué inundó un barrio de Londres en 1814?","Cerveza","Reventaron las cubas de una fábrica. Hubo muertos.",["Aceite de ballena","Vinagre"]],["g","Historia","¿A quién juzgó el papa Esteban VI en el año 897?","Al cadáver del papa Formoso","Lo sentaron en un trono y lo declararon culpable.",["A su propio burro","A un santo de madera"]],["g","Historia","¿Qué usó la CIA como espía en los años sesenta?","Un gato con micrófono","El proyecto se llamó Acoustic Kitty y fracasó.",["Un pavo adiestrado","Una estatua hueca"]],["g","Historia","¿Cómo comprobaban un embarazo en el antiguo Egipto?","Orinando sobre cereales","Si germinaban, había embarazo.",["Oliendo una cebolla","Mirando dormir a un gato"]],["g","Historia","¿A qué disparaban en los Juegos Olímpicos de París de 1900?","A palomas vivas","No se ha repetido como prueba.",["A botellas de champán","A globos con forma de rey"]],["f","Inventos","¿Qué fabricaba Nintendo cuando nació, en 1889?","Cartas para jugar","Naipes japoneses hechos a mano.",["Kimonos para muñecas","Palillos de lujo"]],["f","Inventos","¿Para qué servía la plastilina Play-Doh al principio?","Para limpiar el papel pintado","Quitaba el hollín de las paredes.",["Para tapar goteras","Para rellenar muelas"]],["f","Inventos","¿Qué querían crear los inventores del plástico de burbujas?","Un papel pintado con relieve","Nadie lo quería en su pared.",["Un traje de baño que flota","Un colchón para gatos"]],["f","Inventos","¿Qué profesión tenía uno de los creadores de la máquina de algodón de azúcar?","Dentista","William Morrison, en 1897. Negocio redondo.",["Sastre","Enterrador"]],["f","Inventos","¿Qué fabricaba Lamborghini antes que coches?","Tractores","Y siguen existiendo.",["Máquinas de coser","Campanas de iglesia"]],["f","Inventos","¿Qué vendía Samsung cuando empezó, en 1938?","Pescado seco y fideos","Era una pequeña empresa de comercio.",["Sombreros de paja","Jaulas para grillos"]],["f","Inventos","¿Con qué se jugaba antes de que existiera el frisbee?","Con moldes de tarta","De la pastelería Frisbie, de ahí el nombre.",["Con tapas de alcantarilla","Con sombreros de cura"]],["g","Inventos","¿Para qué se usaron las primeras motosierras?","Para ayudar en los partos","Eran pequeñas, a mano, y cortaban hueso.",["Para esculpir hielo","Para cortar jamones"]],["f","Cuerpo","¿Qué tiene de raro el hueso hioides?","No toca ningún otro hueso","Está en el cuello, sujeto por músculos.",["Suena al bostezar","Solo lo tienen los zurdos"]],["f","Cuerpo","¿Qué parte del ojo no tiene vasos sanguíneos?","La córnea","Toma el oxígeno directamente del aire.",["El párpado","El lagrimal"]],["f","Cuerpo","¿Qué les pasa a los astronautas tras unos meses en el espacio?","Crecen unos centímetros","La columna se estira y vuelve a su sitio en la Tierra.",["Se les rizan las pestañas","Pierden el acento"]],["f","Cuerpo","¿Qué hace estornudar a mucha gente sin estar resfriada?","Mirar una luz fuerte","Se llama reflejo fótico y es hereditario.",["Pensar en pimienta","Oír su nombre"]],["f","Cuerpo","¿Qué les falta a los dedos de la mano para moverse solos?","Músculos propios","Tiran de ellos desde la palma y el antebrazo.",["Nervios","Sangre de verdad"]],["g","Cuerpo","¿Qué llevan los astronautas bajo el traje en los paseos espaciales?","Un pañal","La NASA lo llama «prenda de máxima absorción».",["Una faja","Ropa interior de lana de yak"]],["f","Mundo","¿Qué cenan en Navidad muchas familias japonesas?","Pollo frito de KFC","Se encarga con semanas de antelación.",["Turrón con soja","Espaguetis fríos"]],["f","Mundo","¿Qué gana la pareja campeona de «cargar esposas» en Finlandia?","El peso de ella en cerveza","El mundial se celebra en Sonkajärvi.",["Una sauna portátil","Un reno con lazo"]],["f","Mundo","¿Qué persiguen cuesta abajo cada año en Gloucestershire, Inglaterra?","Un queso rodante","Suele acabar con algún hueso roto.",["Una bañera con ruedas","Al alcalde disfrazado"]],["f","Mundo","¿Sobre qué salta un hombre vestido de diablo en Castrillo de Murcia, Burgos?","Sobre bebés","Es el Colacho, en las fiestas del Corpus.",["Sobre hogueras de queso","Sobre los recién casados"]],["f","Mundo","¿De qué está lleno el pueblo japonés de Nagoro?","De muñecos de tamaño real","Una vecina los hizo al ir quedándose vacío.",["De buzones sin dueño","De relojes parados"]],["f","Mundo","¿Dónde vive casi toda la población de Whittier, en Alaska?","En el mismo edificio","Tiene hasta tienda y comisaría.",["En barcos varados","Bajo tierra"]],["f","Mundo","¿Quién fue durante años alcalde honorífico de Talkeetna, en Alaska?","Un gato","Se llamaba Stubbs.",["Un muñeco de nieve","El cartero"]],["f","Mundo","¿Qué acepta un banco italiano como garantía de un préstamo?","Quesos parmesanos","Los guarda y los cuida hasta que maduran.",["Violines","Recetas de la abuela"]],["f","Mundo","¿Cuál era la comida más robada del mundo, según un estudio de 2011?","El queso","Desaparecía cerca del 4 % de las tiendas.",["Las aceitunas","Los huevos de chocolate"]],["f","Mundo","¿Por qué se han modificado obras de carreteras en Islandia?","Para no molestar a los elfos","Se respetan rocas donde dicen que viven.",["Para no despertar a las ovejas","Porque el asfalto congelado canta"]],["f","Mundo","¿Quién es sir Nils Olav, nombrado caballero en Noruega?","Un pingüino","Vive en el zoo de Edimburgo.",["Un reno cojo","Un robot quitanieves"]],["f","Mundo","¿Qué forma tienen unas sandías carísimas de Japón?","Cuadrada","Crecen en moldes y casi todas son de adorno.",["De corazón partido","De gato"]],["f","Mundo","¿Qué ven muchos suecos en la tele cada Nochebuena?","Al Pato Donald","El mismo programa desde 1959.",["Una chimenea con anuncios","La final de curling"]],["f","Mundo","¿Qué te tiran encima en Dinamarca si cumples 25 años sin casarte?","Canela","A los 30 puede tocarte pimienta.",["Arenques","Harina y pintura azul"]],["f","Mundo","¿Qué es el plátano para los botánicos?","Una baya","La fresa, en cambio, no lo es.",["Una hierba enrollada","Una raíz"]],["f","Mundo","¿Qué tiene de raro un día en Venus?","Dura más que su año","Gira sobre sí mismo lentísimo.",["Amanece dos veces","No tiene mediodía"]],["g","Mundo","¿Qué lleva dentro el queso sardo casu marzu?","Larvas vivas","Está prohibido venderlo, y las larvas saltan.",["Tabaco","Hormigas borrachas"]],["g","Mundo","¿Quién le da el sabor a la corteza del queso mimolette?","Los ácaros","Se la van comiendo mientras madura.",["El sudor del quesero","Un hongo de los pies"]],["p","Animales","¿Qué usan los erizos equidna macho que tiene cuatro puntas?","El pene","Usan dos cada vez y van alternando.",["La lengua","El dedo de hacer cosquillas"]],["p","Animales","¿Qué animal tiene el pene más largo en proporción a su cuerpo?","El percebe y sus parientes","No se pueden mover, así que tienen que llegar.",["El colibrí","El hurón"]],["p","Animales","¿Cómo resuelven muchos conflictos los bonobos?","Con sexo","También lo usan para saludarse.",["A pedradas","Dejándose de hablar"]],["p","Animales","¿Qué hace un puercoespín macho para seducir a la hembra?","Orinarle encima","Y desde bastante lejos.",["Regalarle una púa","Aguantar la respiración"]],["p","Animales","¿Qué se clavan los caracoles de jardín al aparearse?","Un dardo del amor","Es de calcio y a veces hacen esgrima con él.",["Los cuernos","Una espina de rosal"]],["p","Animales","¿De qué muere el antequino macho, un marsupial australiano?","De tanto sexo","Puede pasar horas con cada hembra, hasta agotarse.",["De celos","De un susto al nacer sus crías"]],["p","Animales","¿Qué le pasa al macho de algunos peces abisales al encontrar pareja?","Se funde con ella para siempre","Queda pegado y casi reducido a testículos.",["Se vuelve transparente","Pierde la vista de la emoción"]],["p","Animales","¿Con qué hacen esgrima algunos gusanos planos?","Con el pene","El que pierde hace de madre.",["Con la lengua","Con un pelo del culo"]],["p","Animales","¿Qué les ponían a los pandas de un centro chino para animarlos?","Vídeos de otros pandas apareándose","La prensa lo llamó «porno para pandas».",["Baladas de los ochenta","Colonia de bambú"]],["p","Animales","¿Cómo cuelan los machos pequeños de sepia gigante su ligue ante el macho grande?","Disfrazándose de hembra","Cambian de color y pasan a su lado.",["Haciéndose los muertos","Soltando tinta y corriendo"]],["p","Animales","¿Cómo averigua una jirafa macho si la hembra está en celo?","Probando su orina","Le da toquecitos hasta que ella hace pis.",["Midiéndole el cuello","Oliéndole las pestañas"]],["p","Mundo","¿Qué colecciona un famoso museo de Reikiavik?","Penes","Tiene cientos, desde hámster hasta ballena.",["Consoladores vikingos","Cartas de despecho"]],["p","Mundo","¿Qué sacan en procesión en el festival Kanamara de Kawasaki?","Penes gigantes","Uno es rosa. Recaudan para luchar contra el VIH.",["Sujetadores bendecidos","Camas de matrimonio"]],["p","Mundo","¿Qué pintan en las fachadas de Bután para alejar los malos espíritus?","Penes","Muchos llevan lazo y hasta ojos.",["Suegras enfadadas","Culos sonrientes"]],["p","Mundo","¿Qué se repartió por cientos de miles en la villa olímpica de Río 2016?","Condones","Unos 450.000.",["Tapones para los oídos","Pastillas de menta"]],["p","Historia","¿Qué mueble encargó Eduardo VII para un burdel de París?","Una silla para hacer tríos","El «sillón del amor» le ahorraba esfuerzo, porque era muy corpulento.",["Una bañera con forma de caballo","Un trono que vibraba"]],["p","Historia","¿De qué se hacían muchos condones antes del látex y la goma?","De tripa de oveja","Se lavaban y se reutilizaban.",["De papel encerado","De piel de anguila"]],["p","Inventos","¿Para qué se estaba probando la Viagra cuando descubrieron su efecto?","Para la angina de pecho","Los voluntarios no querían devolver las pastillas.",["Para la caída del pelo","Para el mareo en barco"]],["p","Cuerpo","¿Qué dolor alivió el sexo a parte de los pacientes de un estudio alemán de 2013?","La migraña","A otros se la empeoró, así que «me duele la cabeza» sigue valiendo.",["El de muelas","El de juanetes"]]];for(let a of["f","g","p"]){let e="",o="",s=[],n=()=>{o&&s.forEach(([l,t,d],m)=>{let u=s.length,c=[];for(let z=m*7+3;c.length<2;z++){let P=s[z%u][1];P!==t&&!c.includes(P)&&c.push(P)}j.push([a,e,o.replace("{}",l),t,d||"",c])}),s=[]};for(let l of(globalThis.BANCO?.[a]||"").split(`
+`))if(l.trim())if(l[0]==="@")n(),[e,o=""]=l.slice(1).split("|");else{let t=l.split("|");o?s.push(t):j.push([a,e,t[0],t[1],t[2],[t[3],t[4]]])}n()}var Oa={"¿Qué manualidad hacía Taylor Swift en Navidad con sus amigas?":["Las hizo con tarros de cristal, adornos de Navidad antiguos y mucha purpurina. Reconoció que era su primera vez y que sacó la idea de Pinterest.","Entrevista en la revista People, 2011"],"¿Qué mascota no puedes tener sola en Suiza?":["Desde 2008, la ley suiza las trata como animales sociales: solas lo pasan mal, así que hay que tener dos como mínimo.","Ordenanza suiza de protección animal, artículo 13"]};var Ga=['<clipPath id="q1"><path d="M0 -36L-73.1 3.0V77.0L0 38Z"/></clipPath><path d="M0 -36L-73.1 3.0V77.0L0 38Z" fill="#ecd59a"/><g clip-path="url(#q1)"><path d="M-73.1 -2.0h7v83h-7Z" fill="#5f3a1c"/><ellipse cx="-24" cy="6" rx="4" ry="3.0" fill="#d2b46e"/><ellipse cx="-46" cy="34" rx="5" ry="3.75" fill="#d2b46e"/><ellipse cx="-22" cy="44" rx="3.5" ry="2.625" fill="#d2b46e"/><ellipse cx="-62" cy="12" rx="3" ry="2.25" fill="#d2b46e"/></g><clipPath id="q2"><path d="M0 -36L92.3 -1.8V72.2L0 38Z"/></clipPath><path d="M0 -36L92.3 -1.8V72.2L0 38Z" fill="#fbeec4"/><g clip-path="url(#q2)"><path d="M92.3 -6.8h-7v83h7Z" fill="#5f3a1c"/><ellipse cx="24" cy="6" rx="4" ry="3.0" fill="#e3c98a"/><ellipse cx="46" cy="34" rx="5" ry="3.75" fill="#e3c98a"/><ellipse cx="22" cy="44" rx="3.5" ry="2.625" fill="#e3c98a"/><ellipse cx="62" cy="12" rx="3" ry="2.25" fill="#e3c98a"/></g><clipPath id="q3"><path d="M-138 -36V38A138 46 0 0 0 -73.1 77.0V3.0A138 46 0 0 1 -138 -36Z"/></clipPath><path d="M-138 -36V38A138 46 0 0 0 -73.1 77.0V3.0A138 46 0 0 1 -138 -36Z" fill="#5f3a1c"/><g clip-path="url(#q3)"><path d="M-154 -20l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 -2l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 16l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 34l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 52l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 70l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 88l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><clipPath id="q4"><path d="M138 -36V38A138 46 0 0 1 92.3 72.2V-1.8A138 46 0 0 0 138 -36Z"/></clipPath><path d="M138 -36V38A138 46 0 0 1 92.3 72.2V-1.8A138 46 0 0 0 138 -36Z" fill="#5f3a1c"/><g clip-path="url(#q4)"><path d="M-154 -20l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 -2l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 16l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 34l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 52l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 70l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-154 88l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11l11 11l11 -11" fill="none" stroke="#8b5a30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 -100H200V200H92Z" fill="#3f2511" opacity=".55"/></g><clipPath id="q5"><path d="M0 -36L92.3 -1.8A138 46 0 1 0 -73.1 3.0Z"/></clipPath><path d="M0 -36L92.3 -1.8A138 46 0 1 0 -73.1 3.0Z" fill="#e9cf8d"/><g clip-path="url(#q5)"><ellipse cx="-14" cy="-41" rx="118" ry="37" fill="#f0dba3"/></g>','<clipPath id="q6"><path d="M-140 -8Q-20 -78 142 -44L58 30Z"/></clipPath><path d="M-140 -8Q-20 -78 142 -44L58 30Z" fill="#fbf7ea"/><g clip-path="url(#q6)"><path transform="translate(-46 -24) rotate(-8) scale(0.8)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/><path transform="translate(30 -44) rotate(4) scale(0.9)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/><path transform="translate(74 -24) rotate(-16) scale(0.8)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/><path transform="translate(6 -8) rotate(10) scale(0.7)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/></g><clipPath id="q7"><path d="M-140 -8L58 30L58 98L-132 58Z"/></clipPath><path d="M-140 -8L58 30L58 98L-132 58Z" fill="#ece4cd"/><g clip-path="url(#q7)"><path transform="translate(-94 22) rotate(12) scale(0.9)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/><path transform="translate(-40 46) rotate(-4) scale(1)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/><path transform="translate(12 40) rotate(14) scale(0.9)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/><path transform="translate(30 76) rotate(6) scale(0.8)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/><path transform="translate(-52 14) rotate(16) scale(0.6)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/><path transform="translate(-104 48) rotate(10) scale(0.55)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/><path transform="translate(-10 68) rotate(8) scale(0.55)" d="M-30 3C-20 -7 -10 -1 0 -8C10 -13 16 -4 28 -8C24 3 12 1 6 8C-4 13 -14 3 -30 3Z" fill="#5b7f8c"/></g><clipPath id="q8"><path d="M58 30L142 -44L140 22L58 98Z"/></clipPath><path d="M58 30L142 -44L140 22L58 98Z" fill="#8d7a5c"/><g clip-path="url(#q8)"><path d="M58 98L140 22V-4L58 70Z" fill="#75644a"/></g>','<clipPath id="q9"><path d="M0 -110C13 -110 19 -100 18 -88C20 -62 44 -46 74 -26C110 0 122 30 116 58C106 98 60 106 0 106C-60 106 -106 98 -116 58C-122 30 -110 0 -74 -26C-44 -46 -20 -62 -18 -88C-19 -100 -13 -110 0 -110Z"/></clipPath><path d="M0 -110C13 -110 19 -100 18 -88C20 -62 44 -46 74 -26C110 0 122 30 116 58C106 98 60 106 0 106C-60 106 -106 98 -116 58C-122 30 -110 0 -74 -26C-44 -46 -20 -62 -18 -88C-19 -100 -13 -110 0 -110Z" fill="#efc569"/><g clip-path="url(#q9)"><path d="M10 -120C4 -40 70 -10 62 44C56 84 10 104 -40 116H160V-120Z" fill="#e0ae4c"/><path d="M-60 -14C-84 6 -92 28 -90 48C-82 24 -70 6 -48 -12Z" fill="#f9e0a0"/></g>','<clipPath id="q10"><path d="M-144 -12Q-20 -92 146 -52L62 28Z"/></clipPath><path d="M-144 -12Q-20 -92 146 -52L62 28Z" fill="#fbdc7c"/><g clip-path="url(#q10)"><ellipse cx="-26" cy="-32" rx="20" ry="7" fill="#e8bb4a"/><ellipse cx="60" cy="-40" rx="24" ry="9" fill="#e8bb4a"/></g><clipPath id="q11"><path d="M-144 -12L62 28V104L-138 58Z"/></clipPath><path d="M-144 -12L62 28V104L-138 58Z" fill="#f4bd37"/><g clip-path="url(#q11)"><ellipse cx="-84" cy="24" rx="22" ry="17" fill="#d8951f"/><path d="M-106 24A22 17 0 0 1 -62 24A22 10.2 0 0 0 -106 24Z" fill="#b87710"/><ellipse cx="-20" cy="50" rx="15" ry="13" fill="#d8951f"/><path d="M-35 50A15 13 0 0 1 -5 50A15 7.8 0 0 0 -35 50Z" fill="#b87710"/><ellipse cx="30" cy="48" rx="19" ry="18" fill="#d8951f"/><path d="M11 48A19 18 0 0 1 49 48A19 10.8 0 0 0 11 48Z" fill="#b87710"/><ellipse cx="-44" cy="14" rx="8" ry="6" fill="#d8951f"/><path d="M-52 14A8 6 0 0 1 -36 14A8 3.6 0 0 0 -52 14Z" fill="#b87710"/><ellipse cx="-108" cy="48" rx="7" ry="6" fill="#d8951f"/><path d="M-115 48A7 6 0 0 1 -101 48A7 3.6 0 0 0 -115 48Z" fill="#b87710"/></g><path d="M62 28L146 -52V18L62 104Z" fill="#cf8a25"/>','<clipPath id="q12"><path d="M-88 -64C-146 -36 -148 62 -90 90C-40 112 40 112 90 90C148 62 146 -36 88 -64Z"/></clipPath><path d="M-88 -64C-146 -36 -148 62 -90 90C-40 112 40 112 90 90C148 62 146 -36 88 -64Z" fill="#c4312a"/><g clip-path="url(#q12)"><path d="M80 -80C124 -20 118 50 60 116H160V-80Z" fill="#9f231f"/><path d="M-104 -44C-128 -22 -132 14 -124 38C-120 8 -112 -20 -90 -44Z" fill="#dc5a4f"/></g><ellipse cx="0" cy="-61" rx="89" ry="31" fill="#d9483f"/><clipPath id="q13"><path d="M0 -60L-48 -34C-92 -10 -94 74 -52 103L0 52Z"/></clipPath><path d="M0 -60L-48 -34C-92 -10 -94 74 -52 103L0 52Z" fill="#eccb7c"/><g clip-path="url(#q13)"><path d="M-48 -34C-92 -10 -94 74 -52 103" fill="none" stroke="#c4312a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-24" cy="6" rx="4" ry="3.0" fill="#d2aa52"/><ellipse cx="-46" cy="34" rx="5" ry="3.75" fill="#d2aa52"/><ellipse cx="-22" cy="44" rx="3.5" ry="2.625" fill="#d2aa52"/><ellipse cx="-62" cy="12" rx="3" ry="2.25" fill="#d2aa52"/></g><clipPath id="q14"><path d="M0 -60L56 -36C100 -12 102 72 60 100L0 52Z"/></clipPath><path d="M0 -60L56 -36C100 -12 102 72 60 100L0 52Z" fill="#fae6ac"/><g clip-path="url(#q14)"><path d="M56 -36C100 -12 102 72 60 100" fill="none" stroke="#c4312a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="24" cy="6" rx="4" ry="3.0" fill="#e3c47a"/><ellipse cx="46" cy="34" rx="5" ry="3.75" fill="#e3c47a"/><ellipse cx="22" cy="44" rx="3.5" ry="2.625" fill="#e3c47a"/><ellipse cx="62" cy="12" rx="3" ry="2.25" fill="#e3c47a"/></g>','<clipPath id="q15"><path d="M0 -18L-75.2 21.9V63.9L0 24Z"/></clipPath><path d="M0 -18L-75.2 21.9V63.9L0 24Z" fill="#f0d17f"/><g clip-path="url(#q15)"><path d="M-75.2 16.9h7v51h-7Z" fill="#f7f3e8"/></g><clipPath id="q16"><path d="M0 -18L95.0 16.9V58.9L0 24Z"/></clipPath><path d="M0 -18L95.0 16.9V58.9L0 24Z" fill="#fbe5a4"/><g clip-path="url(#q16)"><path d="M95.0 11.9h-7v51h7Z" fill="#f7f3e8"/></g><path d="M-142 -18V24A142 47 0 0 0 -75.2 63.9V21.9A142 47 0 0 1 -142 -18Z" fill="#dfd8c8"/><clipPath id="q17"><path d="M142 -18V24A142 47 0 0 1 95.0 58.9V16.9A142 47 0 0 0 142 -18Z"/></clipPath><path d="M142 -18V24A142 47 0 0 1 95.0 58.9V16.9A142 47 0 0 0 142 -18Z" fill="#dfd8c8"/><g clip-path="url(#q17)"><path d="M95 -100H200V200H95Z" fill="#c3baa5" opacity=".55"/></g><clipPath id="q18"><path d="M0 -18L95.0 16.9A142 47 0 1 0 -75.2 21.9Z"/></clipPath><path d="M0 -18L95.0 16.9A142 47 0 1 0 -75.2 21.9Z" fill="#f7f3e8"/><g clip-path="url(#q18)"><ellipse cx="-14" cy="-23" rx="122" ry="38" fill="#fffdf6"/></g>','<clipPath id="q19"><path d="M-124 92C-136 20 -112 -100 0 -104C76 -106 124 -50 126 10C128 48 124 74 116 92Z"/></clipPath><path d="M-124 92C-136 20 -112 -100 0 -104C76 -106 124 -50 126 10C128 48 124 74 116 92Z" fill="#8a6b4a"/><g clip-path="url(#q19)"><ellipse cx="-102" cy="20" rx="8" ry="6.4" fill="#745738"/><ellipse cx="-88" cy="-34" rx="7" ry="5.6000000000000005" fill="#745738"/><ellipse cx="-64" cy="-70" rx="7" ry="5.6000000000000005" fill="#745738"/><ellipse cx="-84" cy="66" rx="7" ry="5.6000000000000005" fill="#745738"/><ellipse cx="-26" cy="-94" rx="5" ry="4.0" fill="#745738"/></g><clipPath id="q20"><path d="M-60 92C-74 6 -34 -82 34 -84C94 -84 126 -36 126 12C128 46 124 72 116 92Z"/></clipPath><path d="M-60 92C-74 6 -34 -82 34 -84C94 -84 126 -36 126 12C128 46 124 72 116 92Z" fill="#e88a35"/><g clip-path="url(#q20)"><path d="M130 -40C116 40 60 80 -30 96H150Z" fill="#d5742a"/><path d="M-2 -20l18 14l-4 18M62 14l-12 20l14 12" fill="none" stroke="#bf6420" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>','<path d="M-18 -54C-34 -82 -42 -100 -28 -108C-14 -113 -10 -98 0 -98C10 -98 14 -114 30 -108C44 -100 34 -80 18 -54Z" fill="#e9e2d2"/><clipPath id="q21"><path d="M-18 -56C-60 -44 -118 -14 -120 36C-122 86 -70 102 0 102C70 102 122 86 120 36C118 -14 60 -44 18 -56Z"/></clipPath><path d="M-18 -56C-60 -44 -118 -14 -120 36C-122 86 -70 102 0 102C70 102 122 86 120 36C118 -14 60 -44 18 -56Z" fill="#fbf8ef"/><g clip-path="url(#q21)"><path d="M50 -60C96 0 84 66 -20 110H150V-60Z" fill="#ebe4d5"/><path d="M-12 -50C-28 -32 -38 -18 -42 2M10 -50C24 -34 34 -20 40 0" fill="none" stroke="#d9d0bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-22 -60Q0 -48 22 -60L20 -48Q0 -36 -20 -48Z" fill="#5f8250"/><path d="M22 -56C46 -92 90 -100 118 -82C110 -52 68 -36 22 -56Z" fill="#5f8250"/><path d="M30 -58C58 -64 84 -72 106 -80" fill="none" stroke="#86a676" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'];var Xa=`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Ga.map((a,e)=>`<symbol id="queso${e}" viewBox="-150 -116 300 232">${a}</symbol>`).join("")}</svg>`,L=(a,e="")=>`<svg class="queso ${e}" viewBox="0 0 300 232" aria-hidden="true"><use href="#queso${a}"/></svg>`,aa=(a,e,o,s)=>`<use href="#queso${a}" x="${e}" y="${o}" width="${s}" height="${s*232/300}"/>`,Ja="#fbf8ef",ja="#e3ddcd",Qa="#e8a59a",k="#17211d",Pe=(a,e,o,s=0)=>`<g transform="translate(${a} ${e}) scale(${o})"><path d="M62 -8C86 -20 100 -14 118 -28C116 -12 106 -2 92 0C104 6 108 14 110 26C92 24 76 14 62 8Z" fill="#0c1310"/><path d="M-72 -12C-46 -28 -20 -20 0 -15C20 -20 46 -28 72 -12C74 14 50 26 28 20C14 16 8 7 0 7C-8 7 -14 16 -28 20C-50 26 -74 14 -72 -12Z" fill="${k}"/><g fill="#fff"><path d="M-48 -4H-14C-16 12 -46 12 -48 -4Z"/><path d="M14 -4H48C46 12 16 12 14 -4Z"/></g><circle cx="${-31+s}" cy="1" r="5" fill="${k}"/><circle cx="${31+s}" cy="1" r="5" fill="${k}"/></g>`;function Ka({cola:a,ojo:e="pillo",cuerpo:o="M0 -20C26 -46 58 -66 98 -74C150 -112 264 -98 272 -20C273 -6 266 0 252 0H44C20 0 -2 -6 0 -20Z",patas:s=""}={}){let n={pillo:`<path d="M50 -50H74C73 -37 52 -37 50 -50Z" fill="#fff"/><circle cx="58" cy="-46" r="3.600" fill="${k}"/>`,susto:`<circle cx="62" cy="-47" r="11" fill="#fff"/><circle cx="59" cy="-47" r="3.400" fill="${k}"/>`,feliz:'<path d="M50 -44Q61 -56 73 -45" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/>'}[e];return`<path d="${a}" fill="none" stroke="${Qa}" stroke-width="9" stroke-linecap="round"/>
+<ellipse cx="128" cy="-96" rx="26" ry="30" fill="${ja}"/>${s}
+<clipPath id="cr${e}"><path d="${o}"/></clipPath><path d="${o}" fill="${Ja}"/>
+<g clip-path="url(#cr${e})"><path d="M300 -60C250 -30 150 -20 30 -14V10H300Z" fill="${ja}"/><path d="M40 -80L84 -88Q98 -58 92 -34Q64 -24 40 -36Q32 -50 40 -80Z" fill="${k}"/></g>
+<path d="M88 -62C104 -70 112 -62 126 -68C122 -56 114 -50 104 -50C112 -44 114 -38 114 -30C102 -32 94 -38 88 -46Z" fill="#0c1310"/>
+${n}<circle cx="98" cy="-92" r="31" fill="${Ja}"/><circle cx="98" cy="-91" r="20" fill="${Qa}"/>
+<circle cx="3" cy="-21" r="7.500" fill="#c4312a"/><path d="M22 -20L-12 -8M24 -24L-16 -26" stroke="${ja}" stroke-width="2.500" stroke-linecap="round"/>`}var _=(a,e=26)=>`<rect x="${a}" y="-7" width="${e}" height="10" rx="5" fill="${Qa}"/>`,Ea=a=>Ka({ojo:a,cola:"M262 -16C330 -10 352 -46 334 -78C318 -106 288 -84 304 -62",patas:_(70)+_(214,34)}),Ae='<rect x="-8" y="0" width="372" height="16" rx="4" fill="#d9a35f"/><rect x="-8" y="10" width="372" height="6" rx="3" fill="#b98143"/>',Ya=a=>`<svg class="arte clac" viewBox="0 0 390 300" aria-hidden="true"><g transform="translate(18 262)">${Ae}${aa(a,-6,-77,100)}
+<g transform="translate(108 0) scale(.86)">${Ka({ojo:"susto",cola:"M250 -14C306 -30 280 -96 252 -128C222 -162 262 -206 290 -178",cuerpo:"M0 -20C26 -46 58 -66 98 -74C124 -92 146 -86 160 -60C166 -48 178 -48 186 -60C204 -98 266 -84 272 -20C273 -6 266 0 252 0H44C20 0 -2 -6 0 -20Z",patas:_(24)+_(248,40)})}</g>
+<g class="hierro"><path d="M252 5V-36Q252 -50 266 -52" fill="none" stroke="#3f4f4a" stroke-width="11" stroke-linecap="round"/><path d="M238 3h30M238 -6h30" stroke="#7d8d88" stroke-width="5.500" stroke-linecap="round"/></g></g></svg>`,Wa=()=>`<svg class="arte" viewBox="0 0 390 260" aria-hidden="true">${aa(3,-34,60,226)}<g transform="translate(196 226) scale(.6)">${Ea("pillo")}</g><rect x="0" y="226" width="390" height="3" rx="1.500" fill="#fff" opacity=".22"/></svg>`,La=()=>`<svg class="arte" viewBox="0 0 390 190" aria-hidden="true"><g transform="translate(36 160)">${Ea("feliz")}</g><rect x="0" y="162" width="390" height="3" rx="1.500" fill="#fff" opacity=".22"/></svg>`,_a=a=>`<svg class="arte" viewBox="0 0 390 300" aria-hidden="true">${aa(a,25,20,340)}${Pe(192,176,1.25,6)}</svg>`,ae=a=>`<svg class="arte" viewBox="0 0 390 404" role="img" aria-label="${a.busca}. ${a.recompensa}: ${a.quesitos}. ${a.cazado}"><g transform="rotate(-2 195 186)"><rect x="66" y="12" width="258" height="344" rx="3" fill="#fbf8ef"/><g font-family="Gabarito,sans-serif" text-anchor="middle" fill="${k}"><text x="195" y="68" font-size="46" font-weight="800">${a.busca}</text><rect x="88" y="86" width="214" height="148" fill="#123f36"/><g transform="translate(108 210) scale(.56)">${Ea("pillo")}</g><text x="195" y="274" font-size="19" font-weight="500">${a.recompensa}</text><text x="195" y="318" font-size="42" font-weight="800">${a.quesitos}</text></g><g class="sello" transform="rotate(-9 230 222)"><rect x="152" y="187" width="172" height="52" rx="5" fill="#fbf8ef" stroke="#c4312a" stroke-width="5"/><text x="238" y="225" font-family="Gabarito,sans-serif" font-size="35" font-weight="800" text-anchor="middle" fill="#c4312a">${a.cazado}</text></g></g>${aa(a.queso,246,306,126)}</svg>`;var Aa=4,za=8,na=1,Sa=["Familiar","Gamberra","Picante","De todo un poco"],ea=["Manchego","Cabrales","Tetilla","Emmental","Edam","Brie","Mimolette","Burrata"],oa=a=>String(a??"").replace(/\s+/g," ").trim().slice(0,12),sa=()=>({version:na,fase:"sala",dueno:null,ambiente:0,vueltas:1,jug:[],plan:[],r:0,comidos:[],res:[]}),ze=a=>()=>{a=a+1831565813|0;let e=Math.imul(a^a>>>15,1|a);return e=e+Math.imul(e^e>>>7,61|e)^e,((e^e>>>14)>>>0)/4294967296},ee=(a,e)=>{let o=[...a];for(let s=o.length-1;s>0;s--){let n=Math.floor(e()*(s+1));[o[s],o[n]]=[o[n],o[s]]}return o};function Se({semilla:a,ambiente:e,n:o,vueltas:s,vistas:n=[]}){let l=ze(a),t=new Set(n),d=h=>{let b=ee(j.map((f,D)=>D).filter(f=>!h||j[f][0]===h),l);return[...b.filter(f=>t.has(f)),...b.filter(f=>!t.has(f))]},[m,u]=[[d("f"),[]],[d("g"),d("f")],[d("p"),d("g")],[d(),[]]][e],c=[],z=h=>{for(let b=h.length-1;b>=Math.max(0,h.length-40);b--)if(!c.includes(j[h[b]][1]))return h.splice(b,1)[0];return h.pop()},P=Math.floor(l()*o);return Array.from({length:o*s},(h,b)=>{let f=z(b%3===2&&u.length||!m.length?u:m);c.push(j[f][1]),c.length>3&&c.shift();let D=(P+b)%o,[qa,...N]=ee([...Array(o).keys()].filter(g=>g!==D),l);return{q:f,raton:D,verdad:qa,mienten:N}})}var v=a=>a.plan[a.r],O=a=>a.jug.length-2;function ra(a,e=a.r){let o=Array(a.jug.length).fill(0),s=a.res[e],n=a.plan[e];return s==null||(s<0?(o[n.verdad]=2,n.mienten.forEach(l=>o[l]=1)):o[n.raton]=s+(s===O(a)?1:0)),o}var Ua=a=>a.res.reduce((e,o,s)=>ra(a,s).map((n,l)=>n+e[l]),Array(a.jug.length).fill(0)),Pa=(a,e)=>({...a,fase:"fin",res:[...a.res.slice(0,a.r),e]}),oe=a=>a.r===a.plan.length-1?{...a,fase:"podio"}:{...a,fase:"ronda",r:a.r+1,comidos:[]};function Ma(a,e,o){let s=a.jug.findIndex(l=>l.id===o),n=o===a.dueno;switch(e.t){case"CREAR":return{...sa(),dueno:o,jug:[{id:o,nom:oa(e.nom)||"Sin nombre",queso:3}]};case"ENTRAR":{if(s>=0||a.fase!=="sala"||a.jug.length>=za)return a;let l=oa(e.nom)||"Sin nombre",t=l;for(let m=2;a.jug.some(u=>u.nom.toLowerCase()===t.toLowerCase());m++)t=`${l.slice(0,10)} ${m}`;let d=ea.findIndex((m,u)=>!a.jug.some(c=>c.queso===u));return{...a,jug:[...a.jug,{id:o,nom:t,queso:d}]}}case"QUESO":return s<0||a.fase!=="sala"||!ea[e.i]||a.jug.some(l=>l.queso===e.i)?a:{...a,jug:a.jug.map((l,t)=>t===s?{...l,queso:e.i}:l)};case"SALIR":return a.fase==="sala"&&s>=0&&!n?{...a,jug:a.jug.filter(l=>l.id!==o)}:a;case"QUITAR":return n&&a.fase==="sala"&&e.id!==o?{...a,jug:a.jug.filter(l=>l.id!==e.id)}:a;case"AJUSTE":return!n||a.fase!=="sala"?a:{...a,ambiente:Sa[e.ambiente]?e.ambiente:a.ambiente,vueltas:[1,2,3].includes(e.vueltas)?e.vueltas:a.vueltas};case"EMPEZAR":return!n||a.fase!=="sala"||a.jug.length<Aa?a:{...a,fase:"ronda",r:0,comidos:[],res:[],plan:Se({semilla:e.semilla,vistas:e.vistas,n:a.jug.length,ambiente:a.ambiente,vueltas:a.vueltas})};case"CAZAR":return a.fase==="ronda"&&v(a).raton===s?{...a,fase:"caza"}:a;case"MORDER":{if(a.fase!=="caza"||e.r!==a.r)return a;let l=v(a);if(l.raton!==s||e.i===s||!a.jug[e.i]||a.comidos.includes(e.i))return a;if(e.i===l.verdad)return Pa(a,-1);let t={...a,comidos:[...a.comidos,e.i]};return t.comidos.length===O(a)?Pa(t,O(a)):t}case"PLANTARSE":return a.fase==="caza"&&e.r===a.r&&v(a).raton===s&&a.comidos.length?Pa(a,a.comidos.length):a;case"SIGUIENTE":return a.fase!=="fin"||e.r!==a.r?a:n||a.plan[a.r+1]?.raton===s?oe(a):a;case"SALTAR":return n&&e.r===a.r&&(a.fase==="ronda"||a.fase==="caza")?oe({...a,res:[...a.res.slice(0,a.r),null]}):a;case"OTRA":return n&&a.fase==="podio"?{...a,fase:"sala",plan:[],r:0,comidos:[],res:[]}:a;default:return a}}var ua="ABCDEFGHJKMNPQRTUVWXYZ2346789",w=5,ga=a=>[...String(a).toUpperCase()].filter(e=>ua.includes(e)).join("").slice(0,w),Ue=()=>Array.from(crypto.getRandomValues(new Uint32Array(w)),a=>ua[a%ua.length]).join(""),F=()=>!window.claude?.use,G=new TextEncoder;async function Me(a){let e=await crypto.subtle.importKey("raw",G.encode(a),"PBKDF2",!1,["deriveBits","deriveKey"]),o=l=>({name:"PBKDF2",hash:"SHA-256",iterations:15e4,salt:G.encode(l)}),s=await crypto.subtle.deriveKey(o("con-queso/clave"),e,{name:"AES-GCM",length:256},!1,["encrypt","decrypt"]),n=new Uint8Array(await crypto.subtle.deriveBits(o("con-queso/sala"),e,80));return{sala:Array.from(n,l=>l.toString(16).padStart(2,"0")).join(""),async cierra(l){let t=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:t},s,G.encode(l))),m="";for(let u of[t,d])for(let c=0;c<u.length;c+=8192)m+=String.fromCharCode(...u.subarray(c,c+8192));return btoa(m)},async abre(l){let t=Uint8Array.from(atob(l),d=>d.charCodeAt(0));return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:t.subarray(0,12)},s,t.subarray(12)))}}}var xe=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];function la(a,...e){let o=e.reduce((n,l)=>n+l.length,0),s=[a];do s.push(o%128|(o>=128?128:0)),o=Math.floor(o/128);while(o>0);return Uint8Array.from([s,...e].flatMap(n=>[...n]))}var ia=a=>{let e=G.encode(a);return Uint8Array.of(e.length>>8,e.length&255,...e)};function De(a,e,o,s,n){let l=globalThis.CQ_SERVIDORES??xe,t=l[ua.indexOf(a[0])%l.length],d=`conqueso/1/${e}/${o?"c":"h"}`,m=`conqueso/1/${e}/${o?"h":"c"}`,u=null,c=!1,z=!1,P=0,h,b=0;function f(){if(z)return;clearTimeout(h);let g=new WebSocket(t,"mqtt");u=g,b=Date.now(),g.binaryType="arraybuffer";let y=new Uint8Array(0);g.onopen=()=>g.send(la(16,ia("MQTT"),Uint8Array.of(4,2,0,30),ia(`cq-${Math.random().toString(36).slice(2,14)}`))),g.onmessage=Ee=>{b=Date.now();let Fa=new Uint8Array(Ee.data),Ca=new Uint8Array(y.length+Fa.length);for(Ca.set(y),Ca.set(Fa,y.length),y=Ca;;){let K=0,$=1,Za=0,ya=128;for(;ya&128;){if($>=y.length||$>4)return;ya=y[$++],K+=(ya&127)<<Za,Za+=7}if(y.length<$+K)return;let Y=y[0]>>4,Le=y[0]>>1&3,W=y.slice($,$+K);y=y.slice($+K),Y===2&&W[1]===0?g.send(la(130,Uint8Array.of(0,1),ia(d),Uint8Array.of(0))):Y===2?g.close():Y===9?(c=!0,P=0,n("bien")):Y===3&&s(new TextDecoder().decode(W.subarray(2+(W[0]<<8|W[1])+(Le?2:0))))}},g.onclose=()=>{u===g&&(c=!1,!z&&(n(++P>3?"fallo":"cortada"),h=setTimeout(f,Math.min(8e3,500*2**P))))},g.onerror=()=>g.close()}let D=()=>{let g=u;u=null,c=!1,g?.close(),f()},qa=setInterval(()=>{c&&u?.send(la(192)),u&&Date.now()-b>25e3&&D()},1e4),N=()=>!document.hidden&&(!u||u.readyState>1||Date.now()-b>12e3)&&D();return document.addEventListener("visibilitychange",N),window.addEventListener("online",N),f(),{manda:g=>c&&u?.readyState===1&&u.send(la(48,ia(m),G.encode(g))),cierra(){z=!0,clearInterval(qa),clearTimeout(h),document.removeEventListener("visibilitychange",N),window.removeEventListener("online",N),u?.close()}}}var xa="con-queso/partida",se=a=>{try{a?localStorage.setItem(xa,JSON.stringify(a)):localStorage.removeItem(xa)}catch{}},$e=()=>{try{return JSON.parse(localStorage.getItem(xa))}catch{return null}},i=null,r=sa(),V=()=>{},re=a=>V=a,S=null,R=null,T=0,Da=[],ne=Promise.resolve(),I={},ca={},ba=0,U=[],ka=0,ta=!1,$a=-1,pa=0,J=a=>{i&&(i={...i,...a},V())};function le(a){let e=T;ne=ne.then(async()=>{e===T&&R&&S&&S.manda(await R.cierra(JSON.stringify(a)))}).catch(()=>{})}var ma=()=>i?.lleva&&le({estado:r,rev:ba,recibidas:I,problemas:ca}),da=()=>i&&!i.lleva&&le({id:i.yo,nom:i.nom,todo:U}),Ta=()=>i&&se({lleva:i.lleva,codigo:i.codigo,yo:i.yo,nom:i.nom,...i.lleva?{estado:r,recibidas:I}:{}});function ie(a,e){let o=r;return r=Ma(r,a,e),r!==o&&ba++,r!==o}function ke(a){if(typeof a.id!="string"||!Array.isArray(a.todo)||a.id===i.yo)return;let e=!1;for(let{n:s,a:n}of a.todo)if(s>(I[a.id]??0)&&(I={...I,[a.id]:s},!(!n||n.t==="CREAR"))){if(n.t==="ENTRAR"&&!r.jug.some(l=>l.id===a.id)){let{[a.id]:l,...t}=ca;ca=r.fase!=="sala"?{...t,[a.id]:"empezada"}:r.jug.length>=za?{...t,[a.id]:"llena"}:t}e=ie(n,a.id)||e}let o=Date.now()-(i.visto[a.id]??0)>2e4;i={...i,visto:{...i.visto,[a.id]:Date.now()}},Ta(),ma(),(e||o)&&V()}function Te(a){if(a.adios)return J({problema:"cerrada"});if(!a.estado?.jug)return;pa=Date.now(),U=U.filter(n=>n.n>(a.recibidas[i.yo]??0));let e=a.estado.jug.some(n=>n.id===i.yo),o=a.estado.version!==na?"version":e?null:a.problemas[i.yo]??(ta?"fuera":null);ta||(ta=e);let s=a.rev!==$a||o!==i.problema||i.callado||e!==i.dentro;$a=a.rev,r=a.estado,s&&J({problema:o,callado:!1,dentro:e})}function Ia(a,e,o,s){let n=++T;i={lleva:a,codigo:e,yo:o,nom:s,dentro:a,conexion:"conectando",problema:null,callado:!1,visto:{}},Ta();let l=Date.now(),t=d=>{n===T&&(d!==i.conexion&&J({conexion:d}),d==="bien"&&(a?ma():da()))};(async()=>{try{let d=await Me(e);if(n!==T)return;R=d,S=De(e,d.sala,a,m=>{d.abre(m).then(u=>{if(n!==T)return;let c=JSON.parse(u);a?ke(c):Te(c)}).catch(()=>{})},t)}catch{t("fallo")}})(),Da=a?[setInterval(ma,3e3),setInterval(()=>V(),15e3)]:[setInterval(da,6e3),setInterval(()=>U.length&&da(),1200),setInterval(()=>{!i||i.problema||(!i.dentro&&!pa&&i.conexion==="bien"&&Date.now()-l>8e3?J({problema:"nadie"}):i.dentro&&!i.callado&&Date.now()-pa>1e4&&J({callado:!0}))},1e3)],V()}function Va(){T++,Da.forEach(clearInterval),S?.cierra(),S=R=i=null,Da=[],U=[],I={},ca={},ta=!1,$a=-1,pa=0,r=sa(),se(null)}var te=()=>`u${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}`;function de(a){Va();let e=te();ba=Date.now(),r=Ma(r,{t:"CREAR",nom:a},e),Ia(!0,Ue(),e,a)}function wa(a,e,o=te()){Va(),ka=Date.now(),Ia(!1,a,o,e),q({t:"ENTRAR",nom:e})}function q(a){if(i){if(i.lleva){ie(a,i.yo)&&(Ta(),ma(),V());return}U=[...U,{n:++ka,a}],da()}}function ue(){if(i&&S&&R){let[a,e]=[S,R],o=i.lleva?{adios:!0}:{id:i.yo,nom:i.nom,todo:[...U,{n:++ka,a:{t:"SALIR"}}]};e.cierra(JSON.stringify(o)).then(s=>{[0,200,500,900,1400].forEach(n=>setTimeout(()=>a.manda(s),n)),setTimeout(()=>a.cierra(),1700)}),S=null}Va(),V()}function ce(a){let e=$e();return!e?.codigo||!F()||a&&a!==e.codigo?!1:e.lleva?e.estado?.version!==na?!1:(r=e.estado,ba=Date.now(),I=e.recibidas??{},Ia(!0,e.codigo,e.yo,e.nom),!0):(wa(e.codigo,e.nom,e.yo),!0)}var pe=document.getElementById("app"),Q=document.getElementById("dlg");document.getElementById("hoja").innerHTML=Xa;var C=a=>String(a).replace(/[&<>"']/g,e=>`&#${e.charCodeAt(0)};`),Ha=a=>`${a} ${a===1?"quesito":"quesitos"}`,B=(a,e)=>{try{return JSON.parse(localStorage.getItem(`con-queso/${a}`))??e}catch{return e}},va=(a,e)=>{try{localStorage.setItem(`con-queso/${a}`,JSON.stringify(e))}catch{}},H;function Ce(a){if(!B("mudo",!1))try{H??(H=new(window.AudioContext||window.webkitAudioContext)),H.resume();let e=H.currentTime,o=(s,n,l,t,d,m=s)=>{let u=H.createOscillator(),c=H.createGain();u.type=t,u.frequency.setValueAtTime(s,e+n),u.frequency.exponentialRampToValueAtTime(m,e+n+l),c.gain.setValueAtTime(d,e+n),c.gain.exponentialRampToValueAtTime(.001,e+n+l),u.connect(c).connect(H.destination),u.start(e+n),u.stop(e+n+l)};a==="bocado"&&[320,380,300].forEach((s,n)=>o(s,n*.12,.09,"triangle",.3,s*.4)),a==="clac"&&(o(140,.05,.2,"triangle",.2,500),o(1800,.3,.05,"square",.3,300),o(120,.32,.4,"sawtooth",.3,40)),a==="bien"&&[392,523,659].forEach((s,n)=>o(s,n*.11,.2,"triangle",.22))}catch{}}var ye=a=>{try{navigator.vibrate?.(a)}catch{}},Ba=null;async function je(){try{i&&!document.hidden&&(!Ba||Ba.released)&&(Ba=await navigator.wakeLock?.request("screen"))}catch{}}document.addEventListener("visibilitychange",je);var p={pant:"inicio",codigo:"",error:""},X=(a,e="")=>`<header class="cab">${a}${e}</header>`,me='<button data-a="inicio">Volver</button>',A=(a,e,o="")=>`<button class="b" data-a="${a}" ${o}>${e}</button>`,x=a=>C(r.jug[a].nom),Z=a=>X(`<button data-a="menu">Ronda ${r.r+1} de ${r.plan.length}</button>`,`<span class="yo">${C(r.jug[a].nom)}${L(r.jug[a].queso)}</span>`),Qe={inicio:()=>`<div class="centro"><h1 class="logo" tabindex="-1">Con<br>Queso</h1>${Wa()}<p class="l" style="font-size:24px">Cómete las mentiras.<br>No muerdas la verdad.</p></div>
+<div class="pie">${A("crear","Crear partida")}<button class="b dos" data-a="unir">Tengo un código</button><button class="t" data-a="reglas">Cómo se juega</button><p class="firma">Myrmidon Games</p></div>`,crear:()=>`${X(me)}<h2 tabindex="-1">¿Cómo te llamas?</h2><form id="f" data-f="crear"><label>Saldrá debajo de tu queso<input id="nom" maxlength="12" autocomplete="off" value="${C(B("nombre",""))}"></label></form><p class="err" role="alert">${p.error}</p><p class="suave">Tu móvil lleva la partida. Déjalo encendido y con el juego abierto.</p><div class="pie"><button class="b" form="f">Crear partida</button></div>`,unir:()=>`${X(me)}<h2 tabindex="-1">Únete a la partida</h2><form id="f" data-f="unir" style="display:grid;gap:18px"><label>Código<input id="cod" class="codigo" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE" value="${C(p.codigo)}"></label><label>Tu nombre<input id="nom" maxlength="12" autocomplete="off" value="${C(B("nombre",""))}"></label></form><p class="err" role="alert">${p.error}</p><div class="pie"><button class="b" form="f">Entrar</button></div>`,espera:()=>{let[a,e]=i.problema?Ie[i.problema]:i.conexion==="fallo"?["No hay conexión","Revisa el wifi o los datos. Lo sigo intentando."]:["Entrando…",`Buscando la partida ${i.codigo}.`];return`<div class="centro"><h2 tabindex="-1">${a}</h2><p class="suave" role="status">${e}</p></div><div class="pie">${i.problema==="version"?A("recarga","Recargar"):""}<button class="b dos" data-a="salir">Volver al inicio</button></div>`},sala:a=>{let e=i.lleva,o=Aa-r.jug.length,s=n=>e&&n!==i.yo&&Date.now()-(i.visto[n]??0)>2e4;return`${X('<button data-a="salir?">Salir</button>','<button data-a="reglas">Cómo se juega</button>')}
+<div><p class="suave">Código de la partida</p><p class="codigo-grande" aria-label="${[...i.codigo].join(" ")}">${i.codigo}</p><button class="t" data-a="enlace">${p.copiado?"Enlace copiado":"Invitar con un enlace"}</button></div>
+<div><h2 tabindex="-1" style="font-size:22px">${r.jug.length} en la mesa</h2>${r.jug.length<8?'<p class="suave">Toca un queso libre para cambiarte.</p>':""}</div>
+<div class="quesos">${ea.map((n,l)=>{let t=r.jug.find(m=>m.queso===l);if(!t)return`<button class="libre" data-a="queso" data-i="${l}" aria-label="Cambiarme a ${n}">${L(l)}<span>${n}</span></button>`;let d=e&&t.id!==i.yo;return`<${d?`button data-a="quitar?" data-id="${t.id}" aria-label="Quitar a ${C(t.nom)}"`:"div"} class="${t.id===i.yo?"mio":""} ${s(t.id)?"lejos":""}">${L(l)}<span>${C(t.nom)}</span></${d?"button":"div"}>`}).join("")}</div>
+${e?`<div><button class="op" data-a="ambiente"><span>Preguntas</span><b>${Sa[r.ambiente]}</b></button><button class="op" data-a="vueltas"><span>Cada uno es ratón</span><b>${["","una vez","dos veces","tres veces"][r.vueltas]}</b></button></div><div class="pie">${A("empezar",o>0?`Faltan ${o} para empezar`:"Empezar",o>0?"disabled":"")}</div>`:`<div class="pie"><p class="estado">${C(r.jug.find(n=>n.id===r.dueno)?.nom??"Quien la creó")} empieza la partida cuando estéis todos.</p></div>`}`},ronda:a=>{let e=v(r),[,,o,s,,n]=j[e.q];if(e.raton===a)return`${Z(a)}<div class="centro"><p class="l am" style="font-size:24px" tabindex="-1">Eres el ratón</p><p class="pregunta">${o}</p><p class="suave">Léela en voz alta. Cada queso te dará una respuesta y solo una es verdad.</p></div><div class="pie">${A("cazar","Ya los he oído a todos")}</div>`;let l=e.verdad===a,t=e.mienten.indexOf(a),d=t<2?`Prueba con «${n[t]}».`:be[(t+r.r)%be.length],m=p.ver?l?`<section class="papel"><p>Tú sabes la verdad</p><p class="l am">${s}</p><p class="suave">Dilo como si te lo acabaras de inventar. Si el ratón te muerde, ganas 2 quesitos.</p></section>`:`<section class="papel"><p class="l" style="margin-top:0">Te toca mentir</p><p class="suave">Invéntate una respuesta creíble. Si el ratón cae en la ratonera, ganas 1 quesito.</p>${p.idea?`<p style="margin-top:12px">${d}</p>`:'<button class="t" data-a="idea">Dame una idea</button>'}</section>`:'<button class="papel tapado" data-a="ver"><b>Ver mi papel</b><span class="suave">Que no mire nadie</span></button>';return`${Z(a)}<div class="centro"><p class="suave">${x(e.raton)} es el ratón</p><p class="pregunta" tabindex="-1">${o}</p>${m}</div><div class="pie">${p.ver?'<button class="b dos" data-a="tapar">Tapar</button>':'<p class="estado">Di tu respuesta en voz alta cuando te toque.</p>'}</div>`},caza:a=>{let e=v(r),o=r.comidos.length,s=e.raton===a,n=r.jug.map((l,t)=>t===e.raton?"":r.comidos.includes(t)?`<div class="comido">${L(l.queso)}<i>Mentía</i><span>${C(l.nom)}</span></div>`:s?`<button data-a="morder" data-i="${t}">${L(l.queso)}<span>${C(l.nom)}</span></button>`:`<div class="${t===a?"mio":""}">${L(l.queso)}<span>${C(l.nom)}</span></div>`).join("");return`${Z(a)}<div><h2 tabindex="-1">${s?"¿Quién miente?":`${x(e.raton)} está eligiendo`}</h2><p class="suave" style="margin-top:6px" role="status">${o?`${s?"Llevas":"Lleva"} ${Ha(o)}.${s?" Sigue o plántate.":""}`:s?"Toca a quien creas que se lo ha inventado.":"Pon cara de póker."}</p></div>
+<div class="quesos elige ${r.jug.length>5?"tres":"dos"}">${n}</div><div class="pie">${s?`${A("plantarse",o?`Me planto con ${o}`:"Muerde al menos a uno",o?"":"disabled")}<button class="t" data-a="pregunta">Releer la pregunta</button>`:""}</div>`},golpe:a=>{let e=v(r),o=r.res[r.r],s=ra(r)[a],[n,l]=[x(e.raton),x(e.verdad)],t=(m,u,c)=>`${Z(a)}<div class="centro"><h1 tabindex="-1" class="${o<0?"golpe":""} ${m==="¡Clac!"?"enorme":""}">${m}</h1>${u}<p style="font-size:21px;line-height:1.35">${c}</p></div><div class="pie">${A("verdad","Ver la verdad")}</div>`;if(o===null)return Qe.verdad(a);if(o<0)return e.raton===a?t("¡Clac!",Ya(r.jug[e.verdad].queso),`${l} decía la verdad.<br>Pierdes lo de esta ronda.`):e.verdad===a?t("¡Ha picado!",ae({queso:r.jug[a].queso,busca:"Se busca",recompensa:"Recompensa",quesitos:"2 quesitos",cazado:"Cazado"}),`${n} te ha mordido y era verdad.<br>Ganas 2 quesitos.`):t("¡Trola redonda!",_a(r.jug[a].queso),`${n} ha mordido a ${l}, que decía la verdad.<br>Ganas 1 quesito.`);let d=o===O(r);return e.raton===a?t(d?"¡Todas!":"¡Ñam!",La(),`${d?"Te has comido todas las mentiras, con uno extra.":"Te plantas a tiempo."}<br>Ganas ${Ha(s)}.`):t(d?"¡Se las come todas!":"Se planta",La(),`${n} se lleva ${Ha(o+(d?1:0))}.<br>${r.comidos.includes(a)?"A ti te ha pillado.":e.verdad===a?"Y se va sin tu verdad.":"Tu trola ha colado."}`)},verdad:a=>{let e=v(r),[,,o,s,n]=j[e.q],[l,t]=Oa[o]??[];return`${Z(a)}<div class="centro"><p style="font-size:21px;line-height:1.3">${o}</p><p class="respuesta" tabindex="-1">${s}</p>${l||n?`<p style="font-size:20px">${l??n}</p>`:""}${t?`<p class="fuente">De dónde sale: ${t}.</p>`:""}<p class="sabia">${L(r.jug[e.verdad].queso)}<span>${e.verdad===a?"Lo sabías tú":`Lo sabía ${x(e.verdad)}`}</span></p></div><div class="pie">${A("tabla","Ver los quesitos")}</div>`},tabla:a=>{let e=r.plan[r.r+1],o=i.lleva||e?.raton===a;return`${Z(a)}<h2 tabindex="-1">Quesitos</h2>${ge(a,ra(r))}<div class="pie">${o?A("siguiente",e?"Siguiente ronda":"Ver quién gana"):""}<p class="estado">${e?e.raton===a?"Ahora el ratón eres tú.":`Ahora el ratón es ${x(e.raton)}.`:o?"":"Era la última ronda."}</p></div>`},podio:a=>{let e=Ua(r),o=Math.max(...e),s=e.map((n,l)=>n===o?l:-1).filter(n=>n>=0);return`${X('<button data-a="menu">Fin de la partida</button>')}<div class="centro"><h1 tabindex="-1">${s.length>1?"Empate":s[0]===a?"¡Ganas tú!":`Gana ${x(s[0])}`}</h1><div class="ganan">${s.slice(0,3).map(n=>`<div style="width:${s.length>1?40:72}%">${L(r.jug[n].queso)}</div>`).join("")}</div>${ge(a)}</div><div class="pie">${i.lleva?A("otra","Otra partida"):`<p class="estado">${C(r.jug.find(n=>n.id===r.dueno)?.nom??"")} puede empezar otra.</p>`}</div>`}},ge=(a,e)=>`<ol class="tabla">${Ua(r).map((s,n)=>[s,n]).sort((s,n)=>n[0]-s[0]).map(([s,n])=>`<li class="${n===a?"mio":""}">${L(r.jug[n].queso)}<span>${x(n)}</span><i>${e?.[n]?`+${e[n]}`:""}</i><b>${s}</b></li>`).join("")}</ol>`,be=["Di algo aburrido: lo aburrido cuela.","Añade un número exacto, como «desde 1974».","Duda un poco, como si te diera vergüenza.","Copia el estilo de otra respuesta y cámbiale un detalle.","Di algo que suene demasiado tonto para ser inventado."],Ie={empezada:["Ya han empezado","Pide que te esperen para la próxima partida."],llena:["No cabe nadie más","En una partida entran ocho como máximo."],fuera:["Ya no estás en la partida","Puedes volver a entrar con el código si no ha empezado."],cerrada:["La partida se ha cerrado","Quien la creó ha salido."],nadie:["No encuentro esa partida","Revisa el código. El móvil que la creó tiene que seguir con el juego abierto."],version:["Hay una versión nueva","Recarga la página para jugar todos con la misma."]},he="<h2>Cómo se juega</h2><ol><li>En cada ronda, uno es el ratón y los demás son quesos.</li><li>El ratón lee una pregunta rara en voz alta.</li><li>Un queso ve la respuesta verdadera en su móvil. Los demás se la inventan. Cada uno dice la suya en voz alta.</li><li>El ratón muerde a quien crea que miente, de uno en uno. Cada mentira es 1 quesito, y si se las come todas, 1 extra.</li><li>Puede plantarse cuando quiera. Si muerde la verdad, salta la ratonera: pierde lo de esa ronda, quien la sabía gana 2 quesitos y cada mentiroso, 1.</li><li>Cuando todos hayáis sido el ratón, gana quien tenga más quesitos.</li></ol>",fe="",ve="",ha="";function E(){let a=p.pant,e=-1;if(i)if(e=r.jug.findIndex(l=>l.id===i.yo),i.problema||e<0)a="espera";else{let l=`${r.fase}/${r.r}`;if(l!==ha){let t=ha!=="";if(ha=l,p={...p,ver:!1,idea:!1,paso:"golpe"},Q.close(),t&&r.fase==="fin"&&r.res[r.r]!==null){let d=r.res[r.r]<0;Ce(d?"clac":"bien"),ye(d&&v(r).raton===e?[0,280,220]:60)}r.fase==="fin"&&i.lleva&&va("vistas",[...new Set([...B("vistas",[]),v(r).q])].slice(-Math.floor(j.length*.8)))}a=r.fase==="fin"?p.paso:r.fase}else ha="";document.documentElement.classList.toggle("rojo",a==="golpe"&&r.res[r.r]<0&&v(r)?.raton===e),document.querySelector("meta[name=theme-color]").content=getComputedStyle(document.documentElement).getPropertyValue("--fondo").trim();let o=`${a}/${r.r}`,s=i&&e>=0&&!i.problema&&(i.conexion==="fallo"||i.conexion==="cortada"?"Sin conexión. Volviendo a conectar…":i.callado?"No llega señal del móvil que creó la partida.":""),n=Qe[a](e)+(s?`<p class="aviso" role="status">${s}</p>`:"");n!==ve&&(pe.innerHTML=ve=n,o!==fe&&(fe=o,scrollTo(0,0),pe.querySelector('[tabindex="-1"]')?.focus({preventScroll:!0})),je())}re(E);var M=a=>{Q.innerHTML=`${a}<button class="b dos" data-a="cerrar">Cerrar</button>`,Q.showModal()},Na=a=>{p={pant:a,codigo:p.codigo,error:""},E()},fa={inicio:()=>Na("inicio"),crear:()=>F()?Na("crear"):M("<h2>Aquí solo es una muestra</h2><p>Para jugar, abre el juego en su web.</p>"),unir:()=>F()?Na("unir"):fa.crear(),reglas:()=>M(he),cerrar:()=>Q.close(),recarga:()=>location.reload(),"salir?":()=>M(`<h2>¿Salir de la partida?</h2><p>${i.lleva?"La has creado tú: se cerrará para todos.":r.fase==="sala"?"Podrás volver con el código.":"La partida seguirá sin ti y no podrás responder."}</p><button class="b" data-a="salir">Salir</button>`),salir:()=>{Q.close(),p={pant:"inicio",codigo:"",error:""},history.replaceState(null,"",location.pathname),ue()},enlace:async()=>{let a=`${location.origin}${location.pathname}#${i.codigo}`;try{if(navigator.share)return void await navigator.share({title:"Con Queso",text:`Entra en la partida ${i.codigo}`,url:a});await navigator.clipboard.writeText(a),p.copiado=!0,E()}catch{}},queso:a=>q({t:"QUESO",i:+a.dataset.i}),"quitar?":a=>{let e=r.jug.find(o=>o.id===a.dataset.id);e&&M(`<h2>¿Quitar a ${C(e.nom)}?</h2><p>Podrá volver a entrar con el código.</p><button class="b" data-a="quitar" data-id="${e.id}">Quitar</button>`)},quitar:a=>(Q.close(),q({t:"QUITAR",id:a.dataset.id})),ambiente:()=>M(`<h2>¿Qué preguntas?</h2>${[["Familiar","Para todas las edades."],["Gamberra","Pedos, cacas y muertos ilustres."],["Picante","Solo para adultos."],["De todo un poco","Las tres mezcladas. Solo para adultos."]].map(([a,e],o)=>`<button class="op" data-a="pon-ambiente" data-i="${o}"><span>${a}<br><small class="suave">${e}</small></span>${r.ambiente===o?"<b>Elegida</b>":""}</button>`).join("")}`),"pon-ambiente":a=>(Q.close(),q({t:"AJUSTE",ambiente:+a.dataset.i})),vueltas:()=>q({t:"AJUSTE",vueltas:r.vueltas%3+1}),empezar:()=>q({t:"EMPEZAR",semilla:crypto.getRandomValues(new Uint32Array(1))[0],vistas:B("vistas",[])}),ver:()=>(p.ver=!0,E()),tapar:()=>(p.ver=!1,E()),idea:()=>(p.idea=!0,E()),cazar:()=>q({t:"CAZAR"}),pregunta:()=>M(`<p class="pregunta">${j[v(r).q][2]}</p>`),morder:a=>{p.mordiendo&&Date.now()-p.mordiendo<700||(p.mordiendo=Date.now(),+a.dataset.i!==v(r).verdad&&Ce("bocado"),ye(40),q({t:"MORDER",r:r.r,i:+a.dataset.i}))},plantarse:()=>q({t:"PLANTARSE",r:r.r}),verdad:()=>(p.paso="verdad",E()),tabla:()=>(p.paso="tabla",E()),siguiente:()=>q({t:"SIGUIENTE",r:r.r}),otra:()=>q({t:"OTRA"}),mudo:()=>(va("mudo",!B("mudo",!1)),fa.menu()),saltar:()=>(Q.close(),q({t:"SALTAR",r:r.r})),menu:()=>{Q.close(),M(`<h2>Partida ${i.codigo}</h2>${i.lleva&&(r.fase==="ronda"||r.fase==="caza")?'<button class="op" data-a="saltar"><span>Saltar esta ronda</span></button>':""}<button class="op" data-a="mudo"><span>Sonido</span><b>${B("mudo",!1)?"No":"Sí"}</b></button><button class="op" data-a="reglas2"><span>Cómo se juega</span></button><button class="op" data-a="salir2"><span>Salir de la partida</span></button>`)},reglas2:()=>(Q.close(),M(he)),salir2:()=>(Q.close(),fa["salir?"]())};document.addEventListener("click",a=>{let e=a.target.closest("[data-a]");e&&!e.disabled&&fa[e.dataset.a]?.(e)});document.addEventListener("submit",a=>{a.preventDefault();let e=oa(document.getElementById("nom").value),o=a.target.dataset.f==="unir",s=o?ga(document.getElementById("cod").value):"",n=l=>{p.codigo=s,va("nombre",e),p.error=l,E()};if(o&&s.length<w)return n(`El código tiene ${w} letras o números.`);if(!e)return n("Escribe tu nombre.");va("nombre",e),o?wa(s,e):de(e)});var qe=ga(decodeURIComponent(location.hash.slice(1))),Ra=qe.length===w?qe:"";!ce(Ra)&&Ra&&F()&&(p={pant:"unir",codigo:Ra,error:""});E();window.addEventListener("hashchange",()=>{let a=ga(location.hash.slice(1));!i&&a.length===w&&F()&&(p={pant:"unir",codigo:a,error:""},E())});})();
+
+</script>
+</body>
+</html>
