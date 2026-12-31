@@ -1,6 +1,6 @@
 import { playIntro } from './apertura.ts';
 import { FUENTES, Q } from './banco.js';
-import { acecho, actor, cartel, cazado, HOJA, mentiroso, mordido, podio, portada, primerPlano, queso, saciado, trio } from './dibujos.js';
+import { acecho, actor, campana, cartel, cazado, confeti, corona, HOJA, mentiroso, mordido, podio, portada, primerPlano, queso, saciado, trio } from './dibujos.js';
 import { AMBIENTES, limpiaNombre, MIN, pleno, QUESOS, reparto, ronda, totales, recomienda, vueltasDe } from './motor.js';
 import { alCambiar, crear, estado as s, hayRed, LARGO, limpiaCodigo, manda, red, salir, unirse, vuelve } from './red.js';
 
@@ -57,6 +57,13 @@ function suena(tipo) {
       tono(140, 0.05, 0.2, 'triangle', 0.2, 500);
       tono(1800, 0.3, 0.05, 'square', 0.3, 300);
       tono(120, 0.32, 0.4, 'sawtooth', 0.3, 40);
+    }
+    if (tipo === 'tapa') tono(520, 0.16, 0.18, 'sine', 0.25, 210);
+    if (tipo === 'gala') {
+      // Redoble mientras salen el tercero y el segundo, golpe con cada uno y fanfarria con el primero.
+      for (let i = 0; i < 38; i++) tono(150, 1.5 + i * 0.055, 0.05, 'triangle', 0.05 + i * 0.004, 70);
+      [1.95, 2.65, 3.75].forEach((x) => tono(130, x, 0.3, 'sine', 0.5, 45));
+      [[523, 3.95], [523, 4.1], [523, 4.25], [659, 4.4], [784, 4.7], [1047, 5]].forEach(([f, x]) => tono(f, x, x < 4.4 ? 0.12 : 0.45, 'triangle', 0.22));
     }
     if (tipo === 'bien') [392, 523, 659].forEach((f, i) => tono(f, i * 0.11, 0.2, 'triangle', 0.22));
   } catch {}
@@ -129,9 +136,9 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
     const k = p.mienten.indexOf(yo);
     const yoQ = s.jug[yo].queso;
     if (!ui.ver)
-      return `${cabRonda(yo)}<div class="centro"><p class="suave">${nombre(p.raton)} es el ratón</p><p class="pregunta" tabindex="-1">${texto}</p><button class="tapado" data-a="ver">${queso(yoQ)}<i aria-hidden="true">?</i><b>Ver mi papel</b><span class="suave">Que no mire nadie</span></button></div><div class="pie"><p class="estado">Di tu respuesta en voz alta cuando te toque.</p></div>`;
+      return `${cabRonda(yo)}<div class="centro"><p class="suave">${nombre(p.raton)} es el ratón</p><p class="pregunta" tabindex="-1">${texto}</p><button class="tapado" data-a="ver">${campana}<b>${ui.visto ? 'Papel tapado' : 'Ver mi papel'}</b><span class="suave">${ui.visto ? 'Toca para volver a mirarlo' : 'Que no mire nadie'}</span></button></div><div class="pie"><p class="estado">Di tu respuesta en voz alta cuando te toque.</p></div>`;
     const dice = sabe ? verdad : ui.idea ? (k < 2 ? pistas[k] : `<small>${IDEAS[(k + s.r) % IDEAS.length]}</small>`) : '<small>Invéntate algo creíble</small><button data-a="idea">Dame una idea</button>';
-    return `${cabRonda(yo)}<div class="centro papel"><h1 tabindex="-1">${sabe ? 'Di la verdad' : 'Te toca mentir'}</h1><p class="suave">${texto}</p><p class="dice">${dice}</p>${actor(yoQ, !sabe)}<p>${sabe ? 'Que parezca inventado. Si el ratón te muerde, ganas 2 quesitos.' : 'Que parezca verdad. Si el ratón cae en la ratonera, ganas 1 quesito.'}</p></div><div class="pie"><button class="b dos" data-a="tapar">Tapar</button></div>`;
+    return `${cabRonda(yo)}<div class="centro papel"><h1 tabindex="-1">${sabe ? 'Di la verdad' : 'Te toca mentir'}</h1><p class="suave">${texto}</p><p class="dice">${dice}</p>${actor(yoQ, !sabe)}<p>${sabe ? 'Que parezca inventado. Si el ratón te muerde, ganas 2 quesitos.' : 'Que parezca verdad. Si el ratón cae en la ratonera, ganas 1 quesito.'}</p></div><div class="pie"><button class="b tapar" data-a="tapar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16S8 7.500 16 7.500 29 16 29 16 24 24.500 16 24.500 3 16 3 16Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="16" r="4.200" fill="currentColor"/><path d="M6 27L26 5" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg>Tapar mi papel</button></div>`;
   },
 
   caza: (yo) => {
@@ -177,9 +184,17 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
 
   podio: (yo) => {
     const t = totales(s);
-    const m = Math.max(...t);
-    const g = t.map((x, i) => (x === m ? i : -1)).filter((i) => i >= 0);
-    return `${cab('<button data-a="menu">Fin de la partida</button>')}<div class="centro"><h1 tabindex="-1">${g.length > 1 ? 'Empate' : g[0] === yo ? '¡Ganas tú!' : `Gana ${nombre(g[0])}`}</h1><div class="ganan">${g.slice(0, 3).map((i) => `<div style="width:${g.length > 1 ? 40 : 72}%">${queso(s.jug[i].queso)}</div>`).join('')}</div>${filas(yo)}</div><div class="pie">${red.lleva ? boton('otra', 'Otra partida') : `<p class="estado">${e(s.jug.find((j) => j.id === s.dueno)?.nom ?? '')} puede empezar otra.</p>`}</div>`;
+    const orden = t.map((x, i) => ({ i, x, puesto: 1 + t.filter((y) => y > x).length })).sort((a, b) => b.x - a.x);
+    const ganan = orden.filter((g) => g.puesto === 1);
+    const [uno, dos, tres, ...resto] = orden;
+    const titulo = ganan.length > 1 ? '¡Empate!' : s.jug[uno.i].nom;
+    const plaza = (g, k) => `<div class="plaza p${k} alto${g.puesto} ${g.i === yo ? 'mio' : ''}"><div class="sale">${g.puesto === 1 ? corona : ''}${queso(s.jug[g.i].queso)}</div><div class="cajon"><b>${g.puesto}</b><span>${nombre(g.i)}</span><em>${g.x}</em></div></div>`;
+    return `<section class="gala ${estrena('gala', 7500) ? 'abre' : ''}"><div class="foco u"></div><div class="foco w"></div><div class="escena">
+<p class="intriga">Y el gran queso es…</p><h1 tabindex="-1" aria-label="${e(titulo)}" style="--n:${Math.max(5, titulo.length)}">${[...titulo].map((l, k) => `<span aria-hidden="true" style="--k:${k}">${l === ' ' ? '&nbsp;' : e(l)}</span>`).join('')}</h1><p class="total">${quesitos(uno.x)}</p>
+<div class="podio">${plaza(dos, 2)}${plaza(uno, 1)}${plaza(tres, 3)}</div>
+<div class="publico">${resto.map((g) => `<div class="${g.i === yo ? 'mio' : ''}">${queso(s.jug[g.i].queso)}<span>${nombre(g.i)}</span><em>${g.x}</em></div>`).join('')}</div>
+<div class="pie">${red.lleva ? boton('otra', 'Otra partida') : `<p class="estado">${e(s.jug.find((j) => j.id === s.dueno)?.nom ?? '')} puede empezar otra.</p>`}<button class="t" data-a="salir?">Salir</button></div></div>
+<div class="telon iz"></div><div class="telon de"></div><div class="bamba"></div>${confeti}</section>`;
   },
 };
 const filas = (yo, d) => {
@@ -235,7 +250,7 @@ function pinta() {
         const nueva = marca !== '';
         const deCaza = marca === `caza/${s.r}`;
         marca = m;
-        ui = { ...ui, ver: false, idea: false, paso: 'golpe', acecha: null, hasta: 0 };
+        ui = { ...ui, ver: false, visto: false, idea: false, paso: 'golpe', acecha: null, hasta: 0 };
         dlg.close();
         if (s.fase === 'ronda' || s.fase === 'sala') visto.clear();
         // El último bocado se ve antes de saber cómo acaba la ronda.
@@ -252,6 +267,10 @@ function pinta() {
             suena(mal ? 'clac' : 'bien');
             vibra(mal && ronda(s)?.raton === yo ? [0, 280, 220] : 60);
           }, espera);
+        }
+        if (nueva && s.fase === 'podio') {
+          suena('gala');
+          vibra([0, 0, 1900, 60, 640, 60, 1040, 200]);
         }
         if (s.fase === 'fin' && red.lleva) pon('vistas3', [...new Set([...lee('vistas3', []), ronda(s).q])].slice(-Math.floor(Q.length * 0.8)));
       }
@@ -281,7 +300,7 @@ function pinta() {
 alCambiar(pinta);
 /** Qué verde toca. */
 function tono(pant, yo) {
-  if (pant === 'podio') return 'premio';
+  if (pant === 'podio') return 'gala';
   if (!['ronda', 'caza', 'golpe', 'verdad', 'tabla'].includes(pant)) return 'base';
   const p = ronda(s);
   const raton = p.raton === yo;
@@ -347,8 +366,8 @@ const A = {
   ambiente: (b) => manda({ t: 'AJUSTE', ambiente: +b.dataset.i }),
   vueltas: (b) => manda({ t: 'AJUSTE', vueltas: +b.dataset.i }),
   empezar: () => manda({ t: 'EMPEZAR', semilla: crypto.getRandomValues(new Uint32Array(1))[0], vistas: lee('vistas3', []) }),
-  ver: () => ((ui.ver = true), pinta()),
-  tapar: () => ((ui.ver = false), pinta()),
+  ver: () => ((ui.ver = ui.visto = true), pinta()),
+  tapar: () => ((ui.ver = false), pinta(), suena('tapa'), vibra(25)),
   idea: () => ((ui.idea = true), pinta()),
   cazar: () => manda({ t: 'CAZAR' }),
   pregunta: () => abre(`<p class="pregunta">${Q[ronda(s).q][2]}</p>`),

@@ -71,3 +71,15 @@ ${o}<g class="migas" fill="${MIGAS[q]}">${[[-70, -84, 12], [-20, -112, 9], [44, 
 };
 /** El ratón se acerca a este queso, y todavía no se sabe qué pasará. */
 export const acecho = (q, izq) => `<svg class="queso acecho" viewBox="0 0 300 232" aria-hidden="true"><g class="tiembla">${en(q, 0, 0, 300)}</g>${izq ? ESPEJO[0] : ''}<g class="come"><g transform="translate(256 212) scale(.8)">${andando('pillo')}</g></g>${izq ? ESPEJO[1] : ''}</svg>`;
+
+export const corona = `<svg class="corona" viewBox="0 0 120 84" aria-hidden="true"><path d="M8 20L34 44L60 6L86 44L112 20L102 74H18Z" fill="#ffd052"/><path d="M60 6L86 44L112 20L102 74H60Z" fill="#eeb02c"/><path d="M18 66H102V80H18Z" fill="#d8951f"/><g fill="#fff3c4"><circle cx="8" cy="18" r="7"/><circle cx="60" cy="7" r="7"/><circle cx="112" cy="18" r="7"/></g><g fill="#c4312a"><circle cx="38" cy="73" r="4"/><circle cx="60" cy="73" r="4"/><circle cx="82" cy="73" r="4"/></g></svg>`;
+/** Confeti repartido siempre igual, para que repintar la pantalla no lo cambie. */
+export const confeti = (() => {
+  let n = 7;
+  const az = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  const c = ['#ffd052', '#f4bd37', '#fff3c4', '#e8433a'];
+  return `<div class="confeti" aria-hidden="true">${Array.from({ length: 44 }, () => `<i style="left:${(az() * 100).toFixed(1)}%;width:${(6 + az() * 6).toFixed(0)}px;height:${(9 + az() * 9).toFixed(0)}px;background:${c[Math.floor(az() * 4)]};--g:${(az() * 900 - 450).toFixed(0)}deg;--x:${(az() * 90 - 45).toFixed(0)}px;--d:${(az() * 1.8).toFixed(2)}s;animation-duration:${(2.6 + az() * 1.9).toFixed(2)}s"></i>`).join('')}</div>`;
+})();
+
+/** La quesera que esconde tu papel. */
+export const campana = `<svg class="quesera" viewBox="0 0 300 214" aria-hidden="true"><ellipse cx="150" cy="190" rx="140" ry="17" fill="#000" opacity=".2"/><path d="M14 174H286L272 192Q268 197 260 197H40Q32 197 28 192Z" fill="#b98143"/><rect x="8" y="164" width="284" height="15" rx="7" fill="#d9a35f"/><g class="tapa"><circle cx="150" cy="22" r="15" fill="#d8951f"/><circle cx="150" cy="19" r="15" fill="#ffd052"/><path d="M40 164C40 74 92 34 150 34C208 34 260 74 260 164Z" fill="#fbf8ef"/><path d="M178 37C232 50 260 94 260 164H206C212 108 204 66 178 37Z" fill="#ddd8c6"/><path d="M62 142C62 104 78 78 100 64" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><rect x="32" y="155" width="236" height="13" rx="6" fill="#e8e2d0"/><text x="150" y="138" font-family="Gabarito,sans-serif" font-size="92" font-weight="800" text-anchor="middle" fill="#17392c">?</text></g></svg>`;
