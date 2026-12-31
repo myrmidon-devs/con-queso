@@ -34,6 +34,8 @@ export const cazado = (q) => `<svg class="arte clac" viewBox="0 0 390 300" aria-
 
 /** Portada: el ratón se acerca al queso, que está en la ratonera. */
 export const portada = () => `<svg class="arte" viewBox="0 0 390 260" aria-hidden="true">${en(3, -34, 60, 226)}<g transform="translate(196 226) scale(.6)">${andando('pillo')}</g><rect x="0" y="226" width="390" height="3" rx="1.500" fill="#fff" opacity=".22"/></svg>`;
+/** El ratón de paseo, para apoyarlo en el borde de un panel. */
+export const paseo = () => `<svg class="paseo" viewBox="-8 -140 356 146" aria-hidden="true">${andando('pillo')}</svg>`;
 export const saciado = () => `<svg class="arte" viewBox="0 0 390 190" aria-hidden="true"><g transform="translate(36 160)">${andando('feliz')}</g><rect x="0" y="162" width="390" height="3" rx="1.500" fill="#fff" opacity=".22"/></svg>`;
 /** De cerca, para la pantalla «Eres el ratón»: sale por la derecha y mira de reojo. */
 export const primerPlano = () => `<svg class="arte plano" viewBox="0 0 390 196" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g transform="translate(46 193) scale(1.5)">${andando('pillo')}</g><rect x="-600" y="193" width="1600" height="3" fill="#fff" opacity=".3"/></svg>`;

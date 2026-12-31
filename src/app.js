@@ -1,7 +1,7 @@
 import casco from '../assets/casco.png';
 import { playIntro } from './apertura.ts';
 import { FUENTES, PREGUNTAS } from './banco.js';
-import { acecho, actor, campana, cartel, cazado, confeti, corona, HOJA, mentiroso, mordido, podio, portada, primerPlano, queso, saciado, trio } from './dibujos.js';
+import { acecho, actor, campana, cartel, cazado, confeti, corona, HOJA, mentiroso, mordido, paseo, podio, portada, primerPlano, queso, saciado, trio } from './dibujos.js';
 import { aMapa, limpiaNombre, MIN, pleno, QUESOS, reparto, ronda, totales, recomienda, vueltasDe } from './motor.js';
 import { alCambiar, crear, estado as s, hayRed, LARGO, limpiaCodigo, manda, red, salir, unirse, vuelve } from './red.js';
 
@@ -188,7 +188,7 @@ const cabRonda = (yo) => cab(`<button class="con-rueda" data-a="menu" aria-label
 
 const P = {
   inicio: () => `<div class="centro"><h1 class="logo ${L('', 'largo')}" tabindex="-1">${L('Con<br>Queso', 'I Smell<br>a Rat')}</h1>${portada()}<p class="l" style="font-size:24px">${L('Cómete las mentiras.<br>No muerdas la verdad.', 'Eat up the lies.<br>Don’t bite the truth.')}</p></div>
-<div class="pie">${boton('crear', L('Crear partida', 'Start a game'))}<button class="b dos" data-a="unir">${L('Tengo un código', 'I have a code')}</button><div class="bajo"><button class="t" data-a="reglas">${L('Cómo se juega', 'How to play')}</button>${engranaje()}</div></div><img class="casco" src="${casco}" alt="Myrmidon Games" width="58" height="61">`,
+<div class="pie">${boton('crear', L('Crear partida', 'Start a game'))}<button class="b crema" data-a="unir">${L('Tengo un código', 'I have a code')}</button><div class="bajo"><button class="t" data-a="reglas">${L('Cómo se juega', 'How to play')}</button>${engranaje()}</div></div><img class="casco" src="${casco}" alt="Myrmidon Games" width="58" height="61">`,
 
   crear: () => `${cab(volver())}<h2 tabindex="-1">${L('¿Cómo te llamas?', 'What’s your name?')}</h2><form id="f" data-f="crear"><label>${L('Saldrá debajo de tu queso', 'It goes under your cheese')}<input id="nom" maxlength="12" autocomplete="off" value="${e(lee('nombre', ''))}"></label></form><p class="err" role="alert">${ui.error}</p><p class="suave">${L('Tu móvil lleva la partida. Déjalo encendido y con el juego abierto.', 'Your phone runs the game. Keep it on, with the game open.')}</p><div class="pie"><button class="b" form="f">${L('Crear partida', 'Start a game')}</button></div>`,
 
@@ -421,6 +421,15 @@ function barra() {
 }
 
 /* ---------- acciones ---------- */
+const trazo = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONO = {
+  musica: trazo('<path d="M9 17.500V6L19 4V15.500"/><circle cx="6.500" cy="17.500" r="2.500" fill="currentColor"/><circle cx="16.500" cy="15.500" r="2.500" fill="currentColor"/><path class="tacha" d="M3 3L21 21"/>'),
+  efectos: trazo('<path d="M4 9.500H7.500L12 5.500V18.500L7.500 14.500H4Z" fill="currentColor"/><path class="ondas" d="M15.500 9.500A4 4 0 0 1 15.500 14.500M18 6.500A8 8 0 0 1 18 17.500"/><path class="tacha" d="M3 3L21 21"/>'),
+  vibra: trazo('<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9V15M20 9V15"/>'),
+  saltar: trazo('<path d="M5 6L12 12L5 18ZM13 6L20 12L13 18Z" fill="currentColor"/>'),
+  reglas2: trazo('<path d="M8.500 9A3.500 3.500 0 1 1 13.500 12.200Q12 13 12 14.500"/><path d="M12 18.700V18.800"/>'),
+  salir2: trazo('<path d="M10 4H6A1.500 1.500 0 0 0 4.500 5.500V18.500A1.500 1.500 0 0 0 6 20H10M10 12H20M16 8L20 12L16 16"/>'),
+};
 const abre = (h) => {
   dlg.className = '';
   delete dlg.dataset.tono;
@@ -496,15 +505,35 @@ const A = {
   vibra: () => (pon('vibra', !lee('vibra', true)), vibra(60), A.menu()),
   saltar: () => (dlg.close(), manda({ t: 'SALTAR', r: s.r })),
   menu: () => {
+    const repinta = dlg.open && dlg.classList.contains('hoja');
     dlg.close();
-    const barra = (k, t) => `<label class="vol"><span>${t}</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${volumen(k)}" style="--v:${volumen(k)}%"></label>`;
-    const op = (a, t, x = '') => `<button class="op" data-a="${a}"><span>${t}</span>${x}</button>`;
-    abre(`<h2>${L('Ajustes', 'Settings')}</h2>
-<div class="lenguas" role="radiogroup" aria-label="${L('Idioma', 'Language')}">${[['es', 'Español'], ['en', 'English']].map(([k, t]) => `<button role="radio" lang="${k}" aria-checked="${idioma === k}" data-a="idioma" data-i="${k}">${t}</button>`).join('')}</div>
-${red && s.fase !== 'sala' && s.idioma !== idioma ? `<p class="suave">${L('Las preguntas de esta partida siguen en inglés.', 'This game’s questions are still in Spanish.')}</p>` : ''}
-${barra('musica', L('Música', 'Music'))}${barra('efectos', L('Efectos', 'Sounds'))}
-${red && !red.lleva ? `<p class="suave">${L('En la partida, la música sale del móvil que la creó.', 'During the game, music plays on the phone that started it.')}</p>` : ''}
-<div>${navigator.vibrate ? op('vibra', L('Vibración', 'Vibration'), `<b>${lee('vibra', true) ? L('Sí', 'On') : 'No'}</b>`) : ''}${red ? `${red.lleva && (s.fase === 'ronda' || s.fase === 'caza') ? op('saltar', L('Saltar esta ronda', 'Skip this round')) : ''}${op('reglas2', L('Cómo se juega', 'How to play'))}${op('salir2', L('Salir de la partida', 'Leave the game'))}` : ''}</div>`);
+    const vol = (k, t) => `<div class="vol ${volumen(k) ? '' : 'mudo'}"><button data-a="calla" data-i="${k}" aria-label="${L('Silenciar', 'Mute')}: ${t}">${ICONO[k]}</button><label><span>${t}</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${volumen(k)}" style="--v:${volumen(k)}%"></label></div>`;
+    const op = (que, t, x = '') => `<button class="op" data-a="${que}"><i>${ICONO[que]}</i><span>${t}</span>${x}</button>`;
+    const lista = [
+      navigator.vibrate ? op('vibra', L('Vibración', 'Vibration'), `<b class="llave ${lee('vibra', true) ? 'si' : ''}"><span class="oculto">${lee('vibra', true) ? L('Sí', 'On') : 'No'}</span></b>`) : '',
+      red?.lleva && (s.fase === 'ronda' || s.fase === 'caza') ? op('saltar', L('Saltar esta ronda', 'Skip this round')) : '',
+      op('reglas2', L('Cómo se juega', 'How to play')),
+      red ? op('salir2', L('Salir de la partida', 'Leave the game')) : '',
+    ].join('');
+    dlg.className = `hoja ${repinta ? '' : 'sube'}`;
+    delete dlg.dataset.tono;
+    dlg.innerHTML = `${paseo()}<div class="panel" tabindex="-1" autofocus><header><h2>${L('Ajustes', 'Settings')}</h2><button class="equis" data-a="cerrar" aria-label="${L('Cerrar', 'Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg></button></header>
+<div class="lenguas" role="radiogroup" aria-label="${L('Idioma', 'Language')}">${[['es', 'Español', 'Con Queso', 3], ['en', 'English', 'I Smell a Rat', 6]].map(([k, t, n, q]) => `<button role="radio" lang="${k}" aria-checked="${idioma === k}" data-a="idioma" data-i="${k}">${queso(q)}<b>${t}</b><span>${n}</span></button>`).join('')}</div>
+${red && s.fase !== 'sala' && s.idioma !== idioma ? `<p class="nota">${L('Las preguntas de esta partida siguen en inglés.', 'This game’s questions are still in Spanish.')}</p>` : ''}
+${vol('musica', L('Música', 'Music'))}${vol('efectos', L('Efectos', 'Sounds'))}
+${red && !red.lleva ? `<p class="nota">${L('En la partida, la música sale del móvil que la creó.', 'During the game, music plays on the phone that started it.')}</p>` : ''}
+<div class="ops">${lista}</div></div>`;
+    dlg.showModal();
+  },
+  calla: (b) => {
+    const k = b.dataset.i;
+    const v = volumen(k);
+    if (v) pon(`antes-${k}`, v);
+    pon(k, v ? 0 : lee(`antes-${k}`, 60));
+    altavoz();
+    musica();
+    if (k === 'efectos') suena('bocado');
+    A.menu();
   },
   reglas2: () => (dlg.close(), reglas()),
   salir2: () => (dlg.close(), A['salir?']()),
@@ -515,11 +544,14 @@ document.addEventListener('click', (ev) => {
 });
 // La música arranca con el primer toque: antes, el móvil no deja.
 document.addEventListener('click', () => altavoz() && musica());
+// Tocar fuera de la hoja la cierra.
+dlg.addEventListener('click', (ev) => ev.target === dlg && dlg.classList.contains('hoja') && dlg.close());
 dlg.addEventListener('input', (ev) => {
   const k = ev.target.dataset.vol;
   if (!k) return;
   pon(k, +ev.target.value);
   ev.target.style.setProperty('--v', `${ev.target.value}%`);
+  ev.target.closest('.vol').classList.toggle('mudo', !+ev.target.value);
   altavoz();
   musica();
 });
