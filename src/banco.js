@@ -1,6 +1,10 @@
 import './preguntas-f.js';
 import './preguntas-g.js';
 import './preguntas-p.js';
+import './preguntas-guinos.js';
+import './questions-f.js';
+import './questions-g.js';
+import './questions-p.js';
 
 // Cada pregunta: [ambiente f/g/p, categoría, pregunta, verdad, nota, [mentira, mentira]]
 export const Q=[
@@ -123,13 +127,20 @@ export const Q=[
 ['p','Inventos','¿Para qué se estaba probando la Viagra cuando descubrieron su efecto?','Para la angina de pecho','Los voluntarios no querían devolver las pastillas.',['Para la caída del pelo','Para el mareo en barco']],
 ['p','Cuerpo','¿Qué dolor alivió el sexo a parte de los pacientes de un estudio alemán de 2013?','La migraña','A otros se la empeoró, así que «me duele la cabeza» sigue valiendo.',['El de muelas','El de juanetes']]
 ];
-// Une los tres ficheros al banco. El orden importa: todos los móviles deben leer lo mismo.
-for(const k of ['f','g','p']){let cat='',pl='',blo=[];
-  const cierra=()=>{if(pl)blo.forEach(([x,a,n],i)=>{const L=blo.length,o=[];for(let j=i*7+3;o.length<2;j++){const z=blo[j%L][1];if(z!==a&&!o.includes(z))o.push(z)}Q.push([k,cat,pl.replace('{}',x),a,n||'',o])});blo=[]};
-  for(const li of (globalThis.BANCO?.[k]||'').split('\n')){if(!li.trim())continue;
-    if(li[0]==='@'){cierra();[cat,pl='']=li.slice(1).split('|')}
-    else{const c=li.split('|');if(pl)blo.push(c);else Q.push([k,cat,c[0],c[1],c[2],[c[3],c[4]]])}}
-  cierra()}
+/** Categoría de los guiños a cada país: el motor saca uno cada pocas rondas. */
+export const GUINO='Guiño';
+// Añade los ficheros al banco. El orden importa: todos los móviles deben leer lo mismo.
+function une(Q,textos){
+  for(const k of ['f','g','p']){let cat='',pl='',blo=[];
+    const cierra=()=>{if(pl)blo.forEach(([x,a,n],i)=>{const L=blo.length,o=[];for(let j=i*7+3;o.length<2;j++){const z=blo[j%L][1];if(z!==a&&!o.includes(z))o.push(z)}Q.push([k,cat,pl.replace('{}',x),a,n||'',o])});blo=[]};
+    for(const li of (textos?.[k]||'').split('\n')){if(!li.trim())continue;
+      if(li[0]==='@'){cierra();[cat,pl='']=li.slice(1).split('|')}
+      else{const c=li.split('|');if(pl)blo.push(c);else Q.push([k,cat,c[0],c[1],c[2],[c[3],c[4]]])}}
+    cierra()}
+  return Q}
+une(Q,globalThis.BANCO);une(Q,globalThis.GUINOS.es);
+/** Las preguntas de cada idioma. No van emparejadas: hay cosas que solo funcionan en uno. */
+export const PREGUNTAS={es:Q,en:une(une([],globalThis.BANCO_EN),globalThis.GUINOS.en)};
 
 /** Explicación larga y fuente. Solo van aquí las que se han comprobado de verdad. */
 export const FUENTES={
@@ -139,5 +150,12 @@ export const FUENTES={
 '¿A quién demandó en 1995 un preso de Virginia por haberse emborrachado?':['Se reclamó cinco millones por violar sus propios derechos y pidió que pagara el Estado, porque en la cárcel no podía trabajar. La jueza lo llamó «ridículo».','The Virginian-Pilot, abril de 1995'],
 '¿En qué se basaban unos falsos detectores de bombas que compró Irak?':['Empezó cambiándole la pegatina a un buscabolas de broma de unos veinte dólares y acabó cobrando miles por cada uno. Le cayeron diez años de cárcel.','Juicio a James McCormick, Londres, 2013'],
 '¿Qué aplastan juntas algunas parejas en Japón al divorciarse?':['Lo inventó un comercial, Hiroki Terai, para un amigo que se separaba. El martillo tiene cabeza de rana, porque allí simboliza el cambio.','Reportajes de AFP y Time, 2010 y 2011'],
-'¿Qué se alquila a sí mismo para hacer un tal Shoji Morimoto, en Tokio?':['Empezó en 2018 con un tuit en el que se ofrecía como «persona que no hace nada». Cobraba unos 10.000 yenes, más los gastos.','Su libro «Rental Person Who Does Nothing»']
+'¿Qué se alquila a sí mismo para hacer un tal Shoji Morimoto, en Tokio?':['Empezó en 2018 con un tuit en el que se ofrecía como «persona que no hace nada». Cobraba unos 10.000 yenes, más los gastos.','Su libro «Rental Person Who Does Nothing»'],
+"What craft did Taylor Swift make at Christmas with her friends?":['She used jars, old Christmas ornaments and lots of glitter. She admitted it was her first time and that the idea came from Pinterest.','Interview in People magazine, 2011'],
+"Which pet can't you keep on its own in Switzerland?":["Since 2008, Swiss law has treated them as social animals: they suffer alone, so you need at least two.",'Swiss Animal Protection Ordinance, article 13'],
+"Until what year did Russian law not count beer as alcohol?":['Anything under 10% alcohol counted as food, so it was sold in any kiosk at any hour.','Law signed in July 2011, reported by NPR and NBC News'],
+"Who did a Virginia prisoner sue in 1995 for getting himself drunk?":["He claimed five million for violating his own rights and wanted the state to pay, since he couldn't work in prison. The judge threw it out.",'The Virginian-Pilot, April 1995'],
+"What were the fake bomb detectors bought by Iraq based on?":['He started by changing the label on a twenty-dollar novelty and ended up charging thousands for each one. He got ten years in prison.','Trial of James McCormick, London, 2013'],
+"What do some divorcing couples in Japan smash together?":['A salesman, Hiroki Terai, came up with it for a friend who was separating. The hammer has a frog’s head, a symbol of change there.','AFP and Time reports, 2010 and 2011'],
+"What does a man called Shoji Morimoto, in Tokyo, rent himself out to do?":['He began in 2018 with a tweet offering himself as “a person who does nothing”. He charged about 10,000 yen, plus expenses.','His book “Rental Person Who Does Nothing”']
 };

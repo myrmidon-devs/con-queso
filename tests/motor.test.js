@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Q } from '../src/banco.js';
-import { aplica, inicial, reparto, ronda, totales } from '../src/motor.js';
+import { GUINO, PREGUNTAS, Q } from '../src/banco.js';
+import { aMapa, aplica, deMapa, inicial, reparto, ronda, totales } from '../src/motor.js';
 
 const mesa = (n, ambiente = 0, vueltas = 1) => {
   let s = aplica(inicial(), { t: 'CREAR', nom: 'J0' }, 'j0');
@@ -9,14 +9,21 @@ const mesa = (n, ambiente = 0, vueltas = 1) => {
   return aplica(s, { t: 'AJUSTE', ambiente, vueltas }, 'j0');
 };
 
-test('el banco está bien formado y sin repetidas', () => {
-  assert.ok(Q.length > 900);
-  for (const q of Q) {
-    assert.equal(q[5].length, 2);
-    assert.ok(q[2].startsWith('¿') && q[3] && q[5][0] && q[5][1], q[2]);
-    assert.ok(!/undefined|\{\}/.test(q.join()), q[2]);
+test('los dos bancos están bien formados y sin repetidas', () => {
+  for (const [id, B] of Object.entries(PREGUNTAS)) {
+    assert.ok(B.length > 900);
+    for (const k of 'fgp') {
+      assert.ok(B.filter((q) => q[0] === k).length >= 300, id + k);
+      assert.ok(B.filter((q) => q[0] === k && q[1] === GUINO).length >= 12, id + k);
+    }
+    for (const q of B) {
+      assert.equal(q[5].length, 2);
+      assert.ok((id === 'es' ? q[2].startsWith('¿') : q[2].endsWith('?')) && q[3] && q[5][0] && q[5][1], q[2]);
+      assert.ok(!/undefined|\{\}/.test(q.join()), q[2]);
+      assert.equal(new Set([q[3], ...q[5]]).size, 3, q[2]);
+    }
+    assert.equal(new Set(B.map((q) => q[2])).size, B.length);
   }
-  assert.equal(new Set(Q.map((q) => q[2])).size, Q.length);
 });
 
 test('2000 partidas al azar respetan las reglas', () => {
@@ -67,8 +74,19 @@ test('la sala: nombres repetidos, quesos ocupados, aforo y permisos', () => {
   assert.equal(aplica(j, { t: 'SALTAR', r: 0 }, 'j0').r, 1);
 });
 
-test('no repite preguntas ya vistas mientras queden', () => {
-  const vistas = Q.map((_, i) => i).filter((i) => i % 2);
-  const s = aplica(mesa(8, 3, 3), { t: 'EMPEZAR', semilla: 5, vistas }, 'j0');
-  assert.ok(s.plan.every((p) => !vistas.includes(p.q)));
+test('no sale nada que haya visto alguien de la mesa, y lo de otras mesas no cuenta', () => {
+  assert.deepEqual(deMapa(aMapa([0, 7, 8, 1023])), [0, 7, 8, 1023]);
+  assert.deepEqual(deMapa('%%%'), []);
+  for (const idioma of ['es', 'en']) {
+    const trozo = (r) => ({ [idioma]: aMapa(PREGUNTAS[idioma].map((_, i) => i).filter((i) => i % 4 === r)) });
+    let s = aplica(inicial(), { t: 'CREAR', nom: 'A', idioma, vistas: trozo(0) }, 'a');
+    for (const [i, id] of ['b', 'c', 'd', 'e'].entries()) s = aplica(s, { t: 'ENTRAR', nom: id, vistas: i < 2 ? trozo(i + 1) : undefined }, id);
+    s = aplica(aplica(s, { t: 'AJUSTE', ambiente: 3, vueltas: 3 }, 'a'), { t: 'EMPEZAR', semilla: 5 }, 'a');
+    assert.equal(s.plan.length, 15);
+    assert.ok(s.plan.every((p) => p.q % 4 === 3));
+    assert.equal(s.plan.filter((p) => PREGUNTAS[idioma][p.q][1] === GUINO).length, 3);
+    const ya = s.plan.map((p) => p.q);
+    s = aplica(aplica({ ...s, fase: 'podio' }, { t: 'OTRA' }, 'a'), { t: 'EMPEZAR', semilla: 5 }, 'a');
+    assert.ok(s.plan.every((p) => !ya.includes(p.q)));
+  }
 });

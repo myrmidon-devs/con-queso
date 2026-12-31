@@ -8,8 +8,9 @@ async function bundle() {
   const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   const video = await readFile('assets/intro.mp4', 'base64');
   const still = await readFile('assets/intro-final.png', 'base64');
+  const musica = await readFile('assets/musica.mp3', 'base64');
   const css = await readFile('src/estilo.css', 'utf8');
-  const html = (await readFile('index.html', 'utf8')).replace('/*__CSS__*/', () => css).replace('/*__STILL__*/', () => `data:image/png;base64,${still}`).replace('/*__VIDEO__*/', () => video).replace('/*__JS__*/', () => js);
+  const html = (await readFile('index.html', 'utf8')).replace('/*__CSS__*/', () => css).replace('/*__STILL__*/', () => `data:image/png;base64,${still}`).replace('/*__VIDEO__*/', () => video).replace('/*__MUSICA__*/', () => musica).replace('/*__JS__*/', () => js);
   await mkdir('dist', { recursive: true });
   await writeFile('dist/index.html', html);
   return html;

@@ -50,16 +50,16 @@ export const trio = (qs, sabe) => `<svg class="arte" viewBox="0 0 390 250" aria-
 export const podio = (qs) => `<svg class="arte" viewBox="0 0 390 250" aria-hidden="true"><path d="M30 178H142V250H30Z" fill="#7da843"/><path d="M248 200H360V250H248Z" fill="#7da843"/><path d="M136 132H254V250H136Z" fill="#8fbb50"/><g font-family="Gabarito,sans-serif" font-weight="800" font-size="40" text-anchor="middle" fill="#17392c"><text x="195" y="192">1</text><text x="83" y="228">2</text><text x="304" y="240">3</text></g>${en(qs[1], 32, 100, 106)}${en(qs[2], 252, 122, 104)}${en(qs[0], 122, 24, 146)}</svg>`;
 
 const MIGAS = ['#f0dba3', '#ece4cd', '#efc569', '#f4bd37', '#fae6ac', '#fbe5a4', '#e88a35', '#fbf8ef'];
-const GRITOS = ['¡Trola!', '¡Mentira!', '¡Bola!', '¡Cuento!'];
+const GRITOS = { es: ['¡Trola!', '¡Mentira!', '¡Bola!', '¡Cuento!'], en: ['Liar!', 'Fib!', 'Porky!', 'Nonsense!'] };
 /** En la última columna el ratón entra por la izquierda, para que quepa. */
 const ESPEJO = ['<g transform="translate(300 0) scale(-1 1)">', '</g>'];
 /**
  * Un queso mordido. Con `nuevo` se ve todo: entra el ratón, tres bocados, migas y sello.
  * Sin él se queda como acaba: comido, con el antifaz torcido y el sello puesto.
  */
-export const mordido = (q, vez, izq) => {
+export const mordido = (q, vez, izq, idioma = 'es') => {
   const [o, c] = izq ? ESPEJO : ['', ''];
-  const g = GRITOS[vez % GRITOS.length];
+  const g = GRITOS[idioma][vez % 4];
   const w = 44 + g.length * 20;
   const boca = [[262, 70, 46], [236, 128, 50], [274, 176, 48]];
   return `<svg class="queso mordida" viewBox="0 0 300 232" aria-hidden="true"><mask id="mo${q}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="340" height="272"><rect x="-20" y="-20" width="340" height="272" fill="#fff"/>${o}${boca.map(([x, y, r], i) => `<g class="diente d${i}"><circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x - r * 0.72}" cy="${y - r * 0.45}" r="${r * 0.36}"/><circle cx="${x - r * 0.8}" cy="${y + r * 0.35}" r="${r * 0.36}"/></g>`).join('')}${c}</mask>

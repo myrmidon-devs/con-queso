@@ -269,18 +269,19 @@ function suelta() {
 }
 const nuevoId = () => `u${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
-export function crear(nom) {
+/** `trae`: el idioma de este móvil y las preguntas que ya ha visto. */
+export function crear(nom, trae = {}) {
   suelta();
   const yo = nuevoId();
   rev = Date.now();
-  estado = aplica(estado, { t: 'CREAR', nom }, yo);
+  estado = aplica(estado, { t: 'CREAR', nom, ...trae }, yo);
   conecta(true, nuevoCodigo(), yo, nom);
 }
-export function unirse(codigo, nom, yo = nuevoId()) {
+export function unirse(codigo, nom, trae = {}, yo = nuevoId()) {
   suelta();
   seq = Date.now(); // siempre mayor que lo ya confirmado, aunque se recargue la página
   conecta(false, codigo, yo, nom);
-  manda({ t: 'ENTRAR', nom });
+  manda({ t: 'ENTRAR', nom, ...trae });
 }
 export function manda(a) {
   if (!red) return;
@@ -310,11 +311,11 @@ export function salir() {
   avisa();
 }
 /** Al abrir la página: vuelve a la partida en la que estaba este móvil. */
-export function vuelve(codigoDelEnlace) {
+export function vuelve(codigoDelEnlace, trae) {
   const g = lee();
   if (!g?.codigo || !hayRed() || (codigoDelEnlace && codigoDelEnlace !== g.codigo)) return false;
   if (!g.lleva) {
-    unirse(g.codigo, g.nom, g.yo);
+    unirse(g.codigo, g.nom, trae, g.yo);
     return true;
   }
   if (g.estado?.version !== VERSION) return false;

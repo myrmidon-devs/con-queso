@@ -37,6 +37,18 @@ Los mensajes pasan por servidores MQTT públicos y gratuitos (`src/red.js`), cif
 | `src/banco.js`, `src/preguntas-*.js` | Preguntas: familiares, gamberras y picantes |
 | `tests/servidor.mjs` | Servidor de prueba para jugar en local sin internet |
 
+## Dos idiomas
+
+En inglés se llama «I Smell a Rat». Los textos van en `src/app.js` como `L('español', 'english')`. Cada móvil ve los menús en su idioma, y las preguntas salen en el de quien crea la partida. Los bancos no están emparejados: insultos, jerga y refranes son distintos en cada uno.
+
+## Música
+
+`assets/musica.mp3` es un bucle hecho con `herramientas/musica.py`. Suena en la portada y solo en el móvil que lleva la partida. El volumen se cambia en los ajustes (el engranaje).
+
 ## Preguntas
 
 `pregunta|verdad|nota|mentira|mentira`, una por línea. `FUENTES`, en `src/banco.js`, guarda la explicación larga y la fuente: solo se añaden las comprobadas. Si cambias el orden o el número de preguntas, sube `VERSION` en `src/motor.js`.
+
+`src/questions-*.js` es el banco en inglés. `src/preguntas-guinos.js` tiene los guiños a España y a los países de habla inglesa: sale uno cada cinco rondas.
+
+Cada móvil recuerda las preguntas que ha visto y se las pasa al que crea la partida. Así no se repite nada que conozca alguien de la mesa, sin usar la ubicación.

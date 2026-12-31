@@ -272,3 +272,23 @@ dialog > div > * + * { margin-top: 14px; }
 
 /* Marca de agua de Myrmidon en la portada */
 .casco { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 20px); right: 20px; width: 58px; height: auto; opacity: .38; pointer-events: none; }
+
+/* Ajustes */
+.rueda { width: 25px; height: 25px; flex: none; }
+.ajustes { display: grid; place-items: center; width: 44px; min-height: 44px; color: var(--suave); }
+.cab .ajustes { width: 36px; margin-right: -4px; }
+.con-rueda { display: flex; align-items: center; gap: 8px; }
+.con-rueda .rueda { width: 21px; height: 21px; }
+.juntos { display: flex; align-items: center; gap: 10px; }
+.bajo { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.bajo .t { grid-column: 2; }
+.logo.largo { font-size: clamp(66px, 21.5vw, 94px); }
+.lenguas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lenguas button { min-height: 52px; border-radius: 14px; background: var(--claro); font-size: 19px; font-weight: 800; }
+.lenguas [aria-checked=true] { background: var(--queso); color: var(--letra); }
+.vol { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 12px; min-height: 48px; font-size: 19px; color: inherit; }
+.vol input { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: none; touch-action: pan-x; }
+.vol input::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--queso) var(--v), var(--claro) var(--v)); }
+.vol input::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--queso) var(--v), var(--claro) var(--v)); }
+.vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: #fbf8ef; box-shadow: 0 2px 5px #0006; }
+.vol input::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #fbf8ef; }
