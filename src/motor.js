@@ -3,12 +3,15 @@ import { Q } from './banco.js';
 /** Reglas del juego. Funciones puras: entra un estado y una acción, sale otro estado. */
 export const MIN = 4;
 export const MAX = 8;
-export const VERSION = 1;
+export const VERSION = 2;
 export const AMBIENTES = ['Familiar', 'Gamberra', 'Picante', 'De todo un poco'];
 export const QUESOS = ['Manchego', 'Cabrales', 'Tetilla', 'Emmental', 'Edam', 'Brie', 'Mimolette', 'Burrata'];
+/** Vueltas para que salgan entre 7 y 12 rondas. Vale mientras quien crea la partida no elija otra cosa. */
+export const recomienda = (n) => (n <= 4 ? 3 : n <= 6 ? 2 : 1);
+export const vueltasDe = (s) => s.vueltas ?? recomienda(s.jug.length);
 export const limpiaNombre = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 12);
 
-export const inicial = () => ({ version: VERSION, fase: 'sala', dueno: null, ambiente: 0, vueltas: 1, jug: [], plan: [], r: 0, comidos: [], res: [] });
+export const inicial = () => ({ version: VERSION, fase: 'sala', dueno: null, ambiente: null, vueltas: null, jug: [], plan: [], r: 0, comidos: [], res: [] });
 
 const azar = (a) => () => {
   a = (a + 0x6d2b79f5) | 0;
@@ -97,8 +100,8 @@ export function aplica(s, a, de) {
       if (!dueno || s.fase !== 'sala') return s;
       return { ...s, ambiente: AMBIENTES[a.ambiente] ? a.ambiente : s.ambiente, vueltas: [1, 2, 3].includes(a.vueltas) ? a.vueltas : s.vueltas };
     case 'EMPEZAR':
-      if (!dueno || s.fase !== 'sala' || s.jug.length < MIN) return s;
-      return { ...s, fase: 'ronda', r: 0, comidos: [], res: [], plan: reparte({ semilla: a.semilla, vistas: a.vistas, n: s.jug.length, ambiente: s.ambiente, vueltas: s.vueltas }) };
+      if (!dueno || s.fase !== 'sala' || s.jug.length < MIN || s.ambiente === null) return s;
+      return { ...s, fase: 'ronda', r: 0, comidos: [], res: [], plan: reparte({ semilla: a.semilla, vistas: a.vistas, n: s.jug.length, ambiente: s.ambiente, vueltas: vueltasDe(s) }) };
     case 'CAZAR':
       return s.fase === 'ronda' && ronda(s).raton === yo ? { ...s, fase: 'caza' } : s;
     case 'MORDER': {
