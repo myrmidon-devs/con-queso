@@ -67,6 +67,16 @@ input.codigo { letter-spacing: .22em; text-transform: uppercase; }
 .quesos .libre .queso { opacity: .2; }
 .quesos .mio span { color: var(--queso); font-weight: 800; }
 .quesos .lejos { opacity: .45; }
+.marcador { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; min-height: 64px; padding: 8px 18px 8px 14px; border-radius: 18px; background: var(--hondo); }
+.marcador p { font-size: 20px; font-weight: 800; white-space: nowrap; display: flex; align-items: center; gap: 9px; }
+.fichas { display: flex; gap: 6px; flex: 1; }
+.fichas i { flex: 0 1 34px; aspect-ratio: 1; border-radius: 50%; background: #0000; box-shadow: inset 0 0 0 2.5px var(--claro); }
+.fichas .llena::before { content: ''; display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #ffe08a 0 52%, #ffd052 55%); box-shadow: 0 3px 0 #d8951f; }
+.final .quesera { justify-self: center; width: 84%; max-height: 32vh; }
+.cifra { position: relative; min-width: 30px; text-align: center; font-size: 42px; line-height: 1; }
+.con .cifra { color: var(--queso); }
+.cifra b { display: block; }
+.cifra .antes { display: none; position: absolute; inset: 0; }
 .quesos.elige > * { font-size: 20px; font-weight: 800; padding: 8px 4px; transition: transform .1s; }
 .quesos.tres.elige > * { font-size: 16px; }
 .quesos.elige > button:active { transform: scale(.95); }
@@ -182,7 +192,7 @@ dialog > div > * + * { margin-top: 14px; }
 .confeti { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .confeti i { position: absolute; top: -30px; border-radius: 2px; }
 
-@media (max-height: 700px) { .gala .escena { padding-top: 50px; } .intriga { font-size: 18px; } .total { font-size: 19px; } .publico { padding: 8px 0 4px; } .publico > div { flex-basis: 56px; font-size: 13px; } .cajon span { font-size: 15px; } .cajon em { font-size: 16px; } .sale { width: min(94%, 13vh); } .p1 .sale { width: min(112%, 18vh); } .alto3 .cajon { height: 37%; padding-top: 11px; } .alto2 .cajon { height: 42%; } .lamina { gap: 16px; } .lamina h2 { font-size: 36px; } .lamina p { font-size: 19px; } .lamina .arte { max-height: 29vh; } #app { gap: 12px; } .centro { gap: 12px; } .centro .arte { max-height: 37vh; } .centro .plano { max-height: 21vh; } .centro .actor { max-height: 23vh; } .papel { gap: 10px; } h1 { font-size: 42px; } .tabla li { min-height: 50px; } .tabla .queso { height: 40px; } }
+@media (max-height: 700px) { .marcador { min-height: 52px; padding-block: 4px; margin-top: 8px; } .cifra { font-size: 34px; } .gala .escena { padding-top: 50px; } .intriga { font-size: 18px; } .total { font-size: 19px; } .publico { padding: 8px 0 4px; } .publico > div { flex-basis: 56px; font-size: 13px; } .cajon span { font-size: 15px; } .cajon em { font-size: 16px; } .sale { width: min(94%, 13vh); } .p1 .sale { width: min(112%, 18vh); } .alto3 .cajon { height: 37%; padding-top: 11px; } .alto2 .cajon { height: 42%; } .lamina { gap: 16px; } .lamina h2 { font-size: 36px; } .lamina p { font-size: 19px; } .lamina .arte { max-height: 29vh; } #app { gap: 12px; } .centro { gap: 12px; } .centro .arte { max-height: 37vh; } .centro .plano { max-height: 21vh; } .centro .actor { max-height: 23vh; } .papel { gap: 10px; } h1 { font-size: 42px; } .tabla li { min-height: 50px; } .tabla .queso { height: 40px; } }
 @media (prefers-reduced-motion: no-preference) {
   .clac .hierro { animation: cae .32s cubic-bezier(.6, 0, 1, .6) both; transform-origin: 266px 5px; }
   .golpe { animation: golpe .4s .3s both; }
@@ -214,6 +224,12 @@ dialog > div > * + * { margin-top: 14px; }
   @keyframes miga { 0% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(200deg); } }
   @keyframes sella-t { from { opacity: 0; transform: scale(2.1); } }
   @keyframes sube { 0% { opacity: 0; transform: translateY(50px) scale(.2); } 22% { opacity: 1; transform: scale(1.18); } 34%, 74% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-34px) scale(.9); } }
+  .nueva .ultima::before { animation: gana .5s 1.4s cubic-bezier(.3, 0, .3, 1.9) both; }
+  .nueva .cifra .antes { display: block; animation: fuera .12s 1.4s both; }
+  .nueva .cifra b:first-child { animation: brota .45s 1.45s cubic-bezier(.3, 0, .3, 2) both; }
+  .luego .b { animation: entra .35s 1.5s both; }
+  @keyframes gana { from { transform: scale(0) rotate(-180deg); } }
+  @keyframes fuera { to { opacity: 0; } }
   /* Vida en el resto de pantallas */
   .entra .centro > *, .entra .quesos > *, .entra .tabla li { animation: entra .38s cubic-bezier(.2, .8, .3, 1) both; }
   .entra .centro > :nth-child(2), .entra .quesos > :nth-child(2), .entra .tabla li:nth-child(2) { animation-delay: .06s; }
@@ -224,7 +240,7 @@ dialog > div > * + * { margin-top: 14px; }
   .cola { animation: cola 1.5s ease-in-out infinite alternate; transform-origin: 262px -14px; }
   .actor use, .ganan .queso { animation: bota 1.6s ease-in-out infinite alternate; }
   .entra .tapa { animation: tapa .6s .1s cubic-bezier(.5, 0, .7, 1) both; }
-  .entra .centro > .tapado { animation: none; }
+  .entra .centro > .tapado, .entra .centro > .quesera { animation: none; }
   @keyframes entra { from { opacity: 0; transform: translateY(16px); } }
   @keyframes brota { from { opacity: 0; transform: scale(.6); } }
   @keyframes tapa { 0% { opacity: 0; transform: translateY(-130px) rotate(-9deg); } 55% { opacity: 1; transform: none; } 74% { transform: translateY(-13px) rotate(2deg); } 100% { transform: none; } }

@@ -60,10 +60,45 @@ function suena(tipo) {
     }
     if (tipo === 'tapa') tono(520, 0.16, 0.18, 'sine', 0.25, 210);
     if (tipo === 'gala') {
-      // Redoble mientras salen el tercero y el segundo, golpe con cada uno y fanfarria con el primero.
-      for (let i = 0; i < 38; i++) tono(150, 1.5 + i * 0.055, 0.05, 'triangle', 0.05 + i * 0.004, 70);
-      [1.95, 2.65, 3.75].forEach((x) => tono(130, x, 0.3, 'sine', 0.5, 45));
-      [[523, 3.95], [523, 4.1], [523, 4.25], [659, 4.4], [784, 4.7], [1047, 5]].forEach(([f, x]) => tono(f, x, x < 4.4 ? 0.12 : 0.45, 'triangle', 0.22));
+      const caja = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      const onda = caja.getChannelData(0);
+      for (let i = 0; i < onda.length; i++) onda[i] = Math.random() * 2 - 1;
+      const ruido = (a, d, v, f) => {
+        const [r, h, g] = [ac.createBufferSource(), ac.createBiquadFilter(), ac.createGain()];
+        r.buffer = caja;
+        h.type = 'bandpass';
+        h.frequency.value = f;
+        h.Q.value = 0.6;
+        g.gain.setValueAtTime(v, t + a);
+        g.gain.exponentialRampToValueAtTime(0.001, t + a + d);
+        r.connect(h).connect(g).connect(ac.destination);
+        r.start(t + a, Math.random());
+        r.stop(t + a + d);
+      };
+      const metal = (f, a, d) => {
+        const [o, l, g] = [ac.createOscillator(), ac.createBiquadFilter(), ac.createGain()];
+        o.type = 'sawtooth';
+        o.frequency.value = f;
+        l.type = 'lowpass';
+        l.frequency.setValueAtTime(700, t + a);
+        l.frequency.linearRampToValueAtTime(2600, t + a + 0.06);
+        g.gain.setValueAtTime(0.001, t + a);
+        g.gain.linearRampToValueAtTime(0.075, t + a + 0.03);
+        g.gain.setValueAtTime(0.075, t + a + d * 0.7);
+        g.gain.exponentialRampToValueAtTime(0.001, t + a + d);
+        o.connect(l).connect(g).connect(ac.destination);
+        o.start(t + a);
+        o.stop(t + a + d);
+      };
+      // Redoble que crece, golpe con cada queso y, con el primero, platillo y fanfarria.
+      for (let a = 0.1; a < 3.72; a += 0.048) ruido(a, 0.07, 0.05 + 0.2 * (a < 1.95 ? a / 1.95 : a < 2.65 ? (a - 1.95) / 0.7 : (a - 2.65) / 1.07) ** 1.5, 1900);
+      for (const a of [1.97, 2.67, 3.77]) {
+        tono(120, a, 0.45, 'sine', 0.6, 42);
+        ruido(a, 0.16, 0.35, 1400);
+      }
+      ruido(3.77, 1.8, 0.4, 7000);
+      for (const [a, d, ...n] of [[3.95, 0.13, 262, 330, 392], [4.1, 0.13, 262, 330, 392], [4.25, 0.13, 262, 330, 392], [4.4, 0.42, 349, 440, 523], [4.85, 0.26, 392, 494, 587], [5.13, 1.5, 392, 523, 659, 784]]) n.forEach((f) => metal(f, a, d));
+      [4.4, 4.85, 5.13].forEach((a) => tono(110, a, 0.35, 'sine', 0.45, 48));
     }
     if (tipo === 'bien') [392, 523, 659].forEach((f, i) => tono(f, i * 0.11, 0.2, 'triangle', 0.22));
   } catch {}
@@ -148,8 +183,8 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
     const cols = s.jug.length > 5 ? 3 : 2;
     const izq = (i) => (i - (i > p.raton ? 1 : 0)) % cols === cols - 1;
     const rejilla = s.jug.map((j, i) => (i === p.raton ? '' : s.comidos.includes(i) ? `<div class="comido ${estrena(`m${s.r}/${i}`, 2400) ? 'nuevo' : ''}">${mordido(j.queso, s.comidos.indexOf(i) + s.r, izq(i))}<span>${e(j.nom)}<b class="oculto">, mentía</b></span></div>` : ui.acecha === i ? `<div class="nuevo">${acecho(j.queso, izq(i))}<span>${e(j.nom)}</span></div>` : soy ? `<button data-a="morder" data-i="${i}">${queso(j.queso)}<span>${e(j.nom)}</span></button>` : `<div class="${i === yo ? 'mio' : ''}">${queso(j.queso)}<span>${e(j.nom)}</span></div>`)).join('');
-    return `${cabRonda(yo)}<div><h2 tabindex="-1">${soy ? '¿Quién miente?' : `${nombre(p.raton)} está eligiendo`}</h2><p class="suave" style="margin-top:6px" role="status">${n ? `${soy ? 'Llevas' : 'Lleva'} ${quesitos(n)}.${soy ? ' Sigue o plántate.' : ''}` : soy ? 'Toca a quien creas que se lo ha inventado.' : 'Pon cara de póker.'}</p></div>
-<div class="quesos elige ${s.jug.length > 5 ? 'tres' : 'dos'}">${rejilla}</div><div class="pie">${soy ? `${boton('plantarse', n ? `Me planto con ${n}` : 'Muerde al menos a uno', n ? '' : 'disabled')}<button class="t" data-a="pregunta">Releer la pregunta</button>` : ''}</div>`;
+    return `${cabRonda(yo)}<div><h2 tabindex="-1">${soy ? '¿Quién miente?' : `${nombre(p.raton)} está eligiendo`}</h2>${marcador(n, pleno(s), soy)}${soy ? '<p class="suave" style="margin-top:10px">Toca a quien creas que se lo ha inventado.</p>' : ''}</div>
+<div class="quesos elige ${s.jug.length > 5 ? 'tres' : 'dos'}">${rejilla}</div><div class="pie fija ${n && estrena(`m${s.r}/${s.comidos.at(-1)}`, 2400) ? 'luego' : ''}">${soy ? `${boton('plantarse', n ? `Me planto con ${n}` : 'Muerde al menos a uno', n ? '' : 'disabled')}<button class="t" data-a="pregunta">Releer la pregunta</button>` : ''}</div>`;
   },
 
   golpe: (yo) => {
@@ -173,12 +208,15 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
     const p = ronda(s);
     const [, , texto, verdad, nota] = Q[p.q];
     const [largo, fuente] = FUENTES[texto] ?? [];
-    return `${cabRonda(yo)}<div class="centro verdad"><p style="font-size:22px;line-height:1.25;font-weight:800;text-wrap:balance">${texto}</p><p class="dice" tabindex="-1">${verdad}</p><div>${actor(s.jug[p.verdad].queso)}<p class="suave" style="text-align:center;margin-top:4px">${p.verdad === yo ? 'Lo sabías tú' : `Lo sabía ${nombre(p.verdad)}`}</p></div>${largo || nota ? `<p style="font-size:20px">${largo ?? nota}</p>` : ''}${fuente ? `<p class="fuente">De dónde sale: ${fuente}.</p>` : ''}</div><div class="pie">${boton('tabla', 'Ver los quesitos')}</div>`;
+    return `${cabRonda(yo)}<div class="centro verdad"><p style="font-size:22px;line-height:1.25;font-weight:800;text-wrap:balance">${texto}</p><p class="dice" tabindex="-1">${verdad}</p><div>${actor(s.jug[p.verdad].queso)}<p class="suave" style="text-align:center;margin-top:4px">${p.verdad === yo ? 'Lo sabías tú' : `Lo sabía ${nombre(p.verdad)}`}</p></div>${largo || nota ? `<p style="font-size:20px">${largo ?? nota}</p>` : ''}${fuente ? `<p class="fuente">De dónde sale: ${fuente}.</p>` : ''}</div><div class="pie">${boton('tabla', s.plan[s.r + 1] ? 'Ver los quesitos' : 'Terminar la partida')}</div>`;
   },
 
   tabla: (yo) => {
     const sig = s.plan[s.r + 1];
     const puedo = red.lleva || sig?.raton === yo;
+    // La última ronda no enseña la clasificación: quién gana se descubre en la gala.
+    if (!sig)
+      return `${cab(`<button data-a="menu">Fin de la partida</button>`)}<div class="centro final"><h1 tabindex="-1">Se acabó la partida</h1>${campana}<p style="font-size:21px;text-align:center;text-wrap:balance">Los quesitos ya están contados.<br>¿Quién será el gran queso?</p></div><div class="pie">${puedo ? boton('siguiente', 'Que empiece la gala') : `<p class="estado">${e(s.jug.find((j) => j.id === s.dueno)?.nom ?? '')} abre el telón.</p>`}</div>`;
     return `${cabRonda(yo)}<h2 tabindex="-1">Quesitos</h2>${filas(yo, reparto(s))}<div class="pie">${puedo ? boton('siguiente', sig ? 'Siguiente ronda' : 'Ver quién gana') : ''}<p class="estado">${sig ? (sig.raton === yo ? 'Ahora el ratón eres tú.' : `Ahora el ratón es ${nombre(sig.raton)}.`) : puedo ? '' : 'Era la última ronda.'}</p></div>`;
   },
 
@@ -196,6 +234,11 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
 <div class="pie">${red.lleva ? boton('otra', 'Otra partida') : `<p class="estado">${e(s.jug.find((j) => j.id === s.dueno)?.nom ?? '')} puede empezar otra.</p>`}<button class="t" data-a="salir?">Salir</button></div></div>
 <div class="telon iz"></div><div class="telon de"></div><div class="bamba"></div>${confeti}</section>`;
   },
+};
+/** Lo ganado en la ronda. La ficha nueva y el número cambian al acabar el bocado, para no chivar el resultado. */
+const marcador = (n, max, soy) => {
+  const nueva = n > 0 && estrena(`m${s.r}/${s.comidos.at(-1)}`, 2400);
+  return `<div class="marcador ${n ? 'con' : ''} ${nueva ? 'nueva' : ''}"><div class="fichas" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'llena' : ''} ${nueva && i === n - 1 ? 'ultima' : ''}"></i>`).join('')}</div><p role="status">${soy ? 'Llevas' : 'Lleva'} <span class="cifra"><b>${n}</b>${nueva ? `<b class="antes" aria-hidden="true">${n - 1}</b>` : ''}</span></p></div>`;
 };
 const filas = (yo, d) => {
   const t = totales(s);
