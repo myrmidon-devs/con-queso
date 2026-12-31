@@ -144,8 +144,9 @@ input.codigo { letter-spacing: .22em; text-transform: uppercase; }
 .tabla li { display: grid; grid-template-columns: 58px 1fr auto 44px; align-items: center; gap: 12px; min-height: 60px; border-top: 1px solid var(--claro); font-size: 21px; }
 .tabla li:first-child { border: 0; }
 .tabla .mio { font-weight: 800; color: var(--queso); }
-.tabla i { font-style: normal; font-size: 17px; font-weight: 500; color: var(--suave); }
-.tabla b { font-weight: 800; font-size: 28px; text-align: right; color: var(--blanco); }
+.tabla i { font-style: normal; font-size: 18px; font-weight: 800; color: #5c3c00; padding: 3px 11px; border-radius: 99px; background: #ffd866; }
+.tabla i:empty { display: none; }
+.tabla b { grid-column: 4; font-weight: 800; font-size: 28px; text-align: right; color: var(--blanco); }
 .ganan { display: flex; justify-content: center; }
 
 .aviso { position: fixed; inset: max(12px, env(safe-area-inset-top)) 16px auto; z-index: 2; max-width: 448px; margin: auto; padding: 14px 18px; border-radius: 12px; background: #fbf8ef; color: var(--tinta); text-align: center; box-shadow: 0 4px 18px #0005; }
