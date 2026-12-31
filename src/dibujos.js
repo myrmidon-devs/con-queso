@@ -1,0 +1,39 @@
+import { QUESOS } from './quesos.js';
+
+/** Los quesos van una sola vez en la página y luego se reutilizan. */
+export const HOJA = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${QUESOS.map((q, i) => `<symbol id="queso${i}" viewBox="-150 -116 300 232">${q}</symbol>`).join('')}</svg>`;
+export const queso = (i, clase = '') => `<svg class="queso ${clase}" viewBox="0 0 300 232" aria-hidden="true"><use href="#queso${i}"/></svg>`;
+const en = (i, x, y, w) => `<use href="#queso${i}" x="${x}" y="${y}" width="${w}" height="${(w * 232) / 300}"/>`;
+
+const B = '#fbf8ef', G = '#e3ddcd', R = '#e8a59a', N = '#17211d';
+export const antifaz = (x, y, s, mira = 0) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M62 -8C86 -20 100 -14 118 -28C116 -12 106 -2 92 0C104 6 108 14 110 26C92 24 76 14 62 8Z" fill="#0c1310"/><path d="M-72 -12C-46 -28 -20 -20 0 -15C20 -20 46 -28 72 -12C74 14 50 26 28 20C14 16 8 7 0 7C-8 7 -14 16 -28 20C-50 26 -74 14 -72 -12Z" fill="${N}"/><g fill="#fff"><path d="M-48 -4H-14C-16 12 -46 12 -48 -4Z"/><path d="M14 -4H48C46 12 16 12 14 -4Z"/></g><circle cx="${-31 + mira}" cy="1" r="5" fill="${N}"/><circle cx="${31 + mira}" cy="1" r="5" fill="${N}"/></g>`;
+
+/** El ratón, de perfil y mirando a la izquierda. Hocico en (0,-18), suelo en y=0. */
+function raton({ cola, ojo = 'pillo', cuerpo = 'M0 -20C26 -46 58 -66 98 -74C150 -112 264 -98 272 -20C273 -6 266 0 252 0H44C20 0 -2 -6 0 -20Z', patas = '' } = {}) {
+  const ojos = {
+    pillo: `<path d="M50 -50H74C73 -37 52 -37 50 -50Z" fill="#fff"/><circle cx="58" cy="-46" r="3.600" fill="${N}"/>`,
+    susto: `<circle cx="62" cy="-47" r="11" fill="#fff"/><circle cx="59" cy="-47" r="3.400" fill="${N}"/>`,
+    feliz: `<path d="M50 -44Q61 -56 73 -45" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/>`,
+  }[ojo];
+  return `<path d="${cola}" fill="none" stroke="${R}" stroke-width="9" stroke-linecap="round"/>
+<ellipse cx="128" cy="-96" rx="26" ry="30" fill="${G}"/>${patas}
+<clipPath id="cr${ojo}"><path d="${cuerpo}"/></clipPath><path d="${cuerpo}" fill="${B}"/>
+<g clip-path="url(#cr${ojo})"><path d="M300 -60C250 -30 150 -20 30 -14V10H300Z" fill="${G}"/><path d="M40 -80L84 -88Q98 -58 92 -34Q64 -24 40 -36Q32 -50 40 -80Z" fill="${N}"/></g>
+<path d="M88 -62C104 -70 112 -62 126 -68C122 -56 114 -50 104 -50C112 -44 114 -38 114 -30C102 -32 94 -38 88 -46Z" fill="#0c1310"/>
+${ojos}<circle cx="98" cy="-92" r="31" fill="${B}"/><circle cx="98" cy="-91" r="20" fill="${R}"/>
+<circle cx="3" cy="-21" r="7.500" fill="#c4312a"/><path d="M22 -20L-12 -8M24 -24L-16 -26" stroke="${G}" stroke-width="2.500" stroke-linecap="round"/>`;
+}
+const pata = (x, w = 26) => `<rect x="${x}" y="-7" width="${w}" height="10" rx="5" fill="${R}"/>`;
+const andando = (ojo) => raton({ ojo, cola: 'M262 -16C330 -10 352 -46 334 -78C318 -106 288 -84 304 -62', patas: pata(70) + pata(214, 34) });
+
+const tabla = `<rect x="-8" y="0" width="372" height="16" rx="4" fill="#d9a35f"/><rect x="-8" y="10" width="372" height="6" rx="3" fill="#b98143"/>`;
+/** El golpe: cazado por la barriga, a un dedo del queso. */
+export const cazado = (q) => `<svg class="arte clac" viewBox="0 0 390 300" aria-hidden="true"><g transform="translate(18 262)">${tabla}${en(q, -6, -77, 100)}
+<g transform="translate(108 0) scale(.86)">${raton({ ojo: 'susto', cola: 'M250 -14C306 -30 280 -96 252 -128C222 -162 262 -206 290 -178', cuerpo: 'M0 -20C26 -46 58 -66 98 -74C124 -92 146 -86 160 -60C166 -48 178 -48 186 -60C204 -98 266 -84 272 -20C273 -6 266 0 252 0H44C20 0 -2 -6 0 -20Z', patas: pata(24) + pata(248, 40) })}</g>
+<g class="hierro"><path d="M252 5V-36Q252 -50 266 -52" fill="none" stroke="#3f4f4a" stroke-width="11" stroke-linecap="round"/><path d="M238 3h30M238 -6h30" stroke="#7d8d88" stroke-width="5.500" stroke-linecap="round"/></g></g></svg>`;
+
+/** Portada: el ratón se acerca al queso, que está en la ratonera. */
+export const portada = () => `<svg class="arte" viewBox="0 0 390 260" aria-hidden="true">${en(3, -34, 60, 226)}<g transform="translate(196 226) scale(.6)">${andando('pillo')}</g><rect x="0" y="226" width="390" height="3" rx="1.500" fill="#fff" opacity=".22"/></svg>`;
+export const saciado = () => `<svg class="arte" viewBox="0 0 390 190" aria-hidden="true"><g transform="translate(36 160)">${andando('feliz')}</g><rect x="0" y="162" width="390" height="3" rx="1.500" fill="#fff" opacity=".22"/></svg>`;
+export const mentiroso = (q) => `<svg class="arte" viewBox="0 0 390 300" aria-hidden="true">${en(q, 25, 20, 340)}${antifaz(192, 176, 1.25, 6)}</svg>`;
+export const cartel = (t) => `<svg class="arte" viewBox="0 0 390 404" role="img" aria-label="${t.busca}. ${t.recompensa}: ${t.quesitos}. ${t.cazado}"><g transform="rotate(-2 195 186)"><rect x="66" y="12" width="258" height="344" rx="3" fill="#fbf8ef"/><g font-family="Gabarito,sans-serif" text-anchor="middle" fill="${N}"><text x="195" y="68" font-size="46" font-weight="800">${t.busca}</text><rect x="88" y="86" width="214" height="148" fill="#123f36"/><g transform="translate(108 210) scale(.56)">${andando('pillo')}</g><text x="195" y="274" font-size="19" font-weight="500">${t.recompensa}</text><text x="195" y="318" font-size="42" font-weight="800">${t.quesitos}</text></g><g class="sello" transform="rotate(-9 230 222)"><rect x="152" y="187" width="172" height="52" rx="5" fill="#fbf8ef" stroke="#c4312a" stroke-width="5"/><text x="238" y="225" font-family="Gabarito,sans-serif" font-size="35" font-weight="800" text-anchor="middle" fill="#c4312a">${t.cazado}</text></g></g>${en(t.queso, 246, 306, 126)}</svg>`;

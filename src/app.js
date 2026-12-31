@@ -1,0 +1,324 @@
+import { FUENTES, Q } from './banco.js';
+import { cartel, cazado, HOJA, mentiroso, portada, queso, saciado } from './dibujos.js';
+import { AMBIENTES, limpiaNombre, MIN, pleno, QUESOS, reparto, ronda, totales } from './motor.js';
+import { alCambiar, crear, estado as s, hayRed, LARGO, limpiaCodigo, manda, red, salir, unirse, vuelve } from './red.js';
+
+const app = document.getElementById('app');
+const dlg = document.getElementById('dlg');
+document.getElementById('hoja').innerHTML = HOJA;
+const e = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const quesitos = (n) => `${n} ${n === 1 ? 'quesito' : 'quesitos'}`;
+
+/* ---------- ajustes de este móvil ---------- */
+const lee = (k, d) => {
+  try {
+    return JSON.parse(localStorage.getItem(`con-queso/${k}`)) ?? d;
+  } catch {
+    return d;
+  }
+};
+const pon = (k, v) => {
+  try {
+    localStorage.setItem(`con-queso/${k}`, JSON.stringify(v));
+  } catch {}
+};
+
+/* ---------- sonido ---------- */
+let ac;
+function suena(tipo) {
+  if (lee('mudo', false)) return;
+  try {
+    ac ??= new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume();
+    const t = ac.currentTime;
+    const tono = (f, a, d, w, v, f2 = f) => {
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = w;
+      o.frequency.setValueAtTime(f, t + a);
+      o.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+      g.gain.setValueAtTime(v, t + a);
+      g.gain.exponentialRampToValueAtTime(0.001, t + a + d);
+      o.connect(g).connect(ac.destination);
+      o.start(t + a);
+      o.stop(t + a + d);
+    };
+    if (tipo === 'bocado') [320, 380, 300].forEach((f, i) => tono(f, i * 0.12, 0.09, 'triangle', 0.3, f * 0.4));
+    if (tipo === 'clac') {
+      tono(140, 0.05, 0.2, 'triangle', 0.2, 500);
+      tono(1800, 0.3, 0.05, 'square', 0.3, 300);
+      tono(120, 0.32, 0.4, 'sawtooth', 0.3, 40);
+    }
+    if (tipo === 'bien') [392, 523, 659].forEach((f, i) => tono(f, i * 0.11, 0.2, 'triangle', 0.22));
+  } catch {}
+}
+const vibra = (p) => {
+  try {
+    navigator.vibrate?.(p);
+  } catch {}
+};
+let despierto = null;
+async function noTeDuermas() {
+  try {
+    if (red && !document.hidden && (!despierto || despierto.released)) despierto = await navigator.wakeLock?.request('screen');
+  } catch {}
+}
+document.addEventListener('visibilitychange', noTeDuermas);
+
+/* ---------- pantallas ---------- */
+let ui = { pant: 'inicio', codigo: '', error: '' };
+const cab = (izq, der = '') => `<header class="cab">${izq}${der}</header>`;
+const volver = '<button data-a="inicio">Volver</button>';
+const boton = (a, t, x = '') => `<button class="b" data-a="${a}" ${x}>${t}</button>`;
+const nombre = (i) => e(s.jug[i].nom);
+const cabRonda = (yo) => cab(`<button data-a="menu">Ronda ${s.r + 1} de ${s.plan.length}</button>`, `<span class="yo">${e(s.jug[yo].nom)}${queso(s.jug[yo].queso)}</span>`);
+
+const P = {
+  inicio: () => `<div class="centro"><h1 class="logo" tabindex="-1">Con<br>Queso</h1>${portada()}<p class="l" style="font-size:24px">Cómete las mentiras.<br>No muerdas la verdad.</p></div>
+<div class="pie">${boton('crear', 'Crear partida')}<button class="b dos" data-a="unir">Tengo un código</button><button class="t" data-a="reglas">Cómo se juega</button><p class="firma">Myrmidon Games</p></div>`,
+
+  crear: () => `${cab(volver)}<h2 tabindex="-1">¿Cómo te llamas?</h2><form id="f" data-f="crear"><label>Saldrá debajo de tu queso<input id="nom" maxlength="12" autocomplete="off" value="${e(lee('nombre', ''))}"></label></form><p class="err" role="alert">${ui.error}</p><p class="suave">Tu móvil lleva la partida. Déjalo encendido y con el juego abierto.</p><div class="pie"><button class="b" form="f">Crear partida</button></div>`,
+
+  unir: () => `${cab(volver)}<h2 tabindex="-1">Únete a la partida</h2><form id="f" data-f="unir" style="display:grid;gap:18px"><label>Código<input id="cod" class="codigo" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE" value="${e(ui.codigo)}"></label><label>Tu nombre<input id="nom" maxlength="12" autocomplete="off" value="${e(lee('nombre', ''))}"></label></form><p class="err" role="alert">${ui.error}</p><div class="pie"><button class="b" form="f">Entrar</button></div>`,
+
+  espera: () => {
+    const [t, p] = red.problema ? PROBLEMAS[red.problema] : red.conexion === 'fallo' ? ['No hay conexión', 'Revisa el wifi o los datos. Lo sigo intentando.'] : ['Entrando…', `Buscando la partida ${red.codigo}.`];
+    return `<div class="centro"><h2 tabindex="-1">${t}</h2><p class="suave" role="status">${p}</p></div><div class="pie">${red.problema === 'version' ? boton('recarga', 'Recargar') : ''}<button class="b dos" data-a="salir">Volver al inicio</button></div>`;
+  },
+
+  sala: (yo) => {
+    const d = red.lleva;
+    const faltan = MIN - s.jug.length;
+    const lejos = (id) => d && id !== red.yo && Date.now() - (red.visto[id] ?? 0) > 20000;
+    return `${cab('<button data-a="salir?">Salir</button>', '<button data-a="reglas">Cómo se juega</button>')}
+<div><p class="suave">Código de la partida</p><p class="codigo-grande" aria-label="${[...red.codigo].join(' ')}">${red.codigo}</p><button class="t" data-a="enlace">${ui.copiado ? 'Enlace copiado' : 'Invitar con un enlace'}</button></div>
+<div><h2 tabindex="-1" style="font-size:22px">${s.jug.length} en la mesa</h2>${s.jug.length < 8 ? '<p class="suave">Toca un queso libre para cambiarte.</p>' : ''}</div>
+<div class="quesos">${QUESOS.map((q, i) => {
+      const j = s.jug.find((x) => x.queso === i);
+      if (!j) return `<button class="libre" data-a="queso" data-i="${i}" aria-label="Cambiarme a ${q}">${queso(i)}<span>${q}</span></button>`;
+      const quita = d && j.id !== red.yo;
+      return `<${quita ? `button data-a="quitar?" data-id="${j.id}" aria-label="Quitar a ${e(j.nom)}"` : 'div'} class="${j.id === red.yo ? 'mio' : ''} ${lejos(j.id) ? 'lejos' : ''}">${queso(i)}<span>${e(j.nom)}</span></${quita ? 'button' : 'div'}>`;
+    }).join('')}</div>
+${d ? `<div><button class="op" data-a="ambiente"><span>Preguntas</span><b>${AMBIENTES[s.ambiente]}</b></button><button class="op" data-a="vueltas"><span>Cada uno es ratón</span><b>${['', 'una vez', 'dos veces', 'tres veces'][s.vueltas]}</b></button></div><div class="pie">${boton('empezar', faltan > 0 ? `Faltan ${faltan} para empezar` : 'Empezar', faltan > 0 ? 'disabled' : '')}</div>` : `<div class="pie"><p class="estado">${e(s.jug.find((j) => j.id === s.dueno)?.nom ?? 'Quien la creó')} empieza la partida cuando estéis todos.</p></div>`}`;
+  },
+
+  ronda: (yo) => {
+    const p = ronda(s);
+    const [, , texto, verdad, , pistas] = Q[p.q];
+    if (p.raton === yo)
+      return `${cabRonda(yo)}<div class="centro"><p class="l am" style="font-size:24px" tabindex="-1">Eres el ratón</p><p class="pregunta">${texto}</p><p class="suave">Léela en voz alta. Cada queso te dará una respuesta y solo una es verdad.</p></div><div class="pie">${boton('cazar', 'Ya los he oído a todos')}</div>`;
+    const sabe = p.verdad === yo;
+    const k = p.mienten.indexOf(yo);
+    const idea = k < 2 ? `Prueba con «${pistas[k]}».` : IDEAS[(k + s.r) % IDEAS.length];
+    const papel = !ui.ver
+      ? `<button class="papel tapado" data-a="ver"><b>Ver mi papel</b><span class="suave">Que no mire nadie</span></button>`
+      : sabe
+        ? `<section class="papel"><p>Tú sabes la verdad</p><p class="l am">${verdad}</p><p class="suave">Dilo como si te lo acabaras de inventar. Si el ratón te muerde, ganas 2 quesitos.</p></section>`
+        : `<section class="papel"><p class="l" style="margin-top:0">Te toca mentir</p><p class="suave">Invéntate una respuesta creíble. Si el ratón cae en la ratonera, ganas 1 quesito.</p>${ui.idea ? `<p style="margin-top:12px">${idea}</p>` : '<button class="t" data-a="idea">Dame una idea</button>'}</section>`;
+    return `${cabRonda(yo)}<div class="centro"><p class="suave">${nombre(p.raton)} es el ratón</p><p class="pregunta" tabindex="-1">${texto}</p>${papel}</div><div class="pie">${ui.ver ? '<button class="b dos" data-a="tapar">Tapar</button>' : `<p class="estado">Di tu respuesta en voz alta cuando te toque.</p>`}</div>`;
+  },
+
+  caza: (yo) => {
+    const p = ronda(s);
+    const n = s.comidos.length;
+    const soy = p.raton === yo;
+    const rejilla = s.jug.map((j, i) => (i === p.raton ? '' : s.comidos.includes(i) ? `<div class="comido">${queso(j.queso)}<i>Mentía</i><span>${e(j.nom)}</span></div>` : soy ? `<button data-a="morder" data-i="${i}">${queso(j.queso)}<span>${e(j.nom)}</span></button>` : `<div class="${i === yo ? 'mio' : ''}">${queso(j.queso)}<span>${e(j.nom)}</span></div>`)).join('');
+    return `${cabRonda(yo)}<div><h2 tabindex="-1">${soy ? '¿Quién miente?' : `${nombre(p.raton)} está eligiendo`}</h2><p class="suave" style="margin-top:6px" role="status">${n ? `${soy ? 'Llevas' : 'Lleva'} ${quesitos(n)}.${soy ? ' Sigue o plántate.' : ''}` : soy ? 'Toca a quien creas que se lo ha inventado.' : 'Pon cara de póker.'}</p></div>
+<div class="quesos elige ${s.jug.length > 5 ? 'tres' : 'dos'}">${rejilla}</div><div class="pie">${soy ? `${boton('plantarse', n ? `Me planto con ${n}` : 'Muerde al menos a uno', n ? '' : 'disabled')}<button class="t" data-a="pregunta">Releer la pregunta</button>` : ''}</div>`;
+  },
+
+  golpe: (yo) => {
+    const p = ronda(s);
+    const k = s.res[s.r];
+    const gana = reparto(s)[yo];
+    const [h, v] = [nombre(p.raton), nombre(p.verdad)];
+    const sale = (titulo, arte, texto) => `${cabRonda(yo)}<div class="centro"><h1 tabindex="-1" class="${k < 0 ? 'golpe' : ''} ${titulo === '¡Clac!' ? 'enorme' : ''}">${titulo}</h1>${arte}<p style="font-size:21px;line-height:1.35">${texto}</p></div><div class="pie">${boton('verdad', 'Ver la verdad')}</div>`;
+    if (k === null) return P.verdad(yo);
+    if (k < 0) {
+      if (p.raton === yo) return sale('¡Clac!', cazado(s.jug[p.verdad].queso), `${v} decía la verdad.<br>Pierdes lo de esta ronda.`);
+      if (p.verdad === yo) return sale('¡Ha picado!', cartel({ queso: s.jug[yo].queso, busca: 'Se busca', recompensa: 'Recompensa', quesitos: '2 quesitos', cazado: 'Cazado' }), `${h} te ha mordido y era verdad.<br>Ganas 2 quesitos.`);
+      return sale('¡Trola redonda!', mentiroso(s.jug[yo].queso), `${h} ha mordido a ${v}, que decía la verdad.<br>Ganas 1 quesito.`);
+    }
+    const todo = k === pleno(s);
+    if (p.raton === yo) return sale(todo ? '¡Todas!' : '¡Ñam!', saciado(), `${todo ? 'Te has comido todas las mentiras, con uno extra.' : 'Te plantas a tiempo.'}<br>Ganas ${quesitos(gana)}.`);
+    return sale(todo ? '¡Se las come todas!' : 'Se planta', saciado(), `${h} se lleva ${quesitos(k + (todo ? 1 : 0))}.<br>${s.comidos.includes(yo) ? 'A ti te ha pillado.' : p.verdad === yo ? 'Y se va sin tu verdad.' : 'Tu trola ha colado.'}`);
+  },
+
+  verdad: (yo) => {
+    const p = ronda(s);
+    const [, , texto, verdad, nota] = Q[p.q];
+    const [largo, fuente] = FUENTES[texto] ?? [];
+    return `${cabRonda(yo)}<div class="centro"><p style="font-size:21px;line-height:1.3">${texto}</p><p class="respuesta" tabindex="-1">${verdad}</p>${largo || nota ? `<p style="font-size:20px">${largo ?? nota}</p>` : ''}${fuente ? `<p class="fuente">De dónde sale: ${fuente}.</p>` : ''}<p class="sabia">${queso(s.jug[p.verdad].queso)}<span>${p.verdad === yo ? 'Lo sabías tú' : `Lo sabía ${nombre(p.verdad)}`}</span></p></div><div class="pie">${boton('tabla', 'Ver los quesitos')}</div>`;
+  },
+
+  tabla: (yo) => {
+    const sig = s.plan[s.r + 1];
+    const puedo = red.lleva || sig?.raton === yo;
+    return `${cabRonda(yo)}<h2 tabindex="-1">Quesitos</h2>${filas(yo, reparto(s))}<div class="pie">${puedo ? boton('siguiente', sig ? 'Siguiente ronda' : 'Ver quién gana') : ''}<p class="estado">${sig ? (sig.raton === yo ? 'Ahora el ratón eres tú.' : `Ahora el ratón es ${nombre(sig.raton)}.`) : puedo ? '' : 'Era la última ronda.'}</p></div>`;
+  },
+
+  podio: (yo) => {
+    const t = totales(s);
+    const m = Math.max(...t);
+    const g = t.map((x, i) => (x === m ? i : -1)).filter((i) => i >= 0);
+    return `${cab('<button data-a="menu">Fin de la partida</button>')}<div class="centro"><h1 tabindex="-1">${g.length > 1 ? 'Empate' : g[0] === yo ? '¡Ganas tú!' : `Gana ${nombre(g[0])}`}</h1><div class="ganan">${g.slice(0, 3).map((i) => `<div style="width:${g.length > 1 ? 40 : 72}%">${queso(s.jug[i].queso)}</div>`).join('')}</div>${filas(yo)}</div><div class="pie">${red.lleva ? boton('otra', 'Otra partida') : `<p class="estado">${e(s.jug.find((j) => j.id === s.dueno)?.nom ?? '')} puede empezar otra.</p>`}</div>`;
+  },
+};
+const filas = (yo, d) => {
+  const t = totales(s);
+  return `<ol class="tabla">${t.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).map(([x, i]) => `<li class="${i === yo ? 'mio' : ''}">${queso(s.jug[i].queso)}<span>${nombre(i)}</span><i>${d?.[i] ? `+${d[i]}` : ''}</i><b>${x}</b></li>`).join('')}</ol>`;
+};
+const IDEAS = ['Di algo aburrido: lo aburrido cuela.', 'Añade un número exacto, como «desde 1974».', 'Duda un poco, como si te diera vergüenza.', 'Copia el estilo de otra respuesta y cámbiale un detalle.', 'Di algo que suene demasiado tonto para ser inventado.'];
+const PROBLEMAS = {
+  empezada: ['Ya han empezado', 'Pide que te esperen para la próxima partida.'],
+  llena: ['No cabe nadie más', 'En una partida entran ocho como máximo.'],
+  fuera: ['Ya no estás en la partida', 'Puedes volver a entrar con el código si no ha empezado.'],
+  cerrada: ['La partida se ha cerrado', 'Quien la creó ha salido.'],
+  nadie: ['No encuentro esa partida', 'Revisa el código. El móvil que la creó tiene que seguir con el juego abierto.'],
+  version: ['Hay una versión nueva', 'Recarga la página para jugar todos con la misma.'],
+};
+const REGLAS = `<h2>Cómo se juega</h2><ol><li>En cada ronda, uno es el ratón y los demás son quesos.</li><li>El ratón lee una pregunta rara en voz alta.</li><li>Un queso ve la respuesta verdadera en su móvil. Los demás se la inventan. Cada uno dice la suya en voz alta.</li><li>El ratón muerde a quien crea que miente, de uno en uno. Cada mentira es 1 quesito, y si se las come todas, 1 extra.</li><li>Puede plantarse cuando quiera. Si muerde la verdad, salta la ratonera: pierde lo de esa ronda, quien la sabía gana 2 quesitos y cada mentiroso, 1.</li><li>Cuando todos hayáis sido el ratón, gana quien tenga más quesitos.</li></ol>`;
+
+/* ---------- pintar ---------- */
+let antes = '', html = '', marca = '';
+function pinta() {
+  let pant = ui.pant;
+  let yo = -1;
+  if (red) {
+    yo = s.jug.findIndex((j) => j.id === red.yo);
+    if (red.problema || yo < 0) pant = 'espera';
+    else {
+      // Lo que cada uno ha tocado en su móvil se olvida al cambiar de ronda o de fase.
+      const m = `${s.fase}/${s.r}`;
+      if (m !== marca) {
+        const nueva = marca !== '';
+        marca = m;
+        ui = { ...ui, ver: false, idea: false, paso: 'golpe' };
+        dlg.close();
+        if (nueva && s.fase === 'fin' && s.res[s.r] !== null) {
+          const mal = s.res[s.r] < 0;
+          suena(mal ? 'clac' : 'bien');
+          vibra(mal && ronda(s).raton === yo ? [0, 280, 220] : 60);
+        }
+        if (s.fase === 'fin' && red.lleva) pon('vistas', [...new Set([...lee('vistas', []), ronda(s).q])].slice(-Math.floor(Q.length * 0.8)));
+      }
+      pant = s.fase === 'fin' ? ui.paso : s.fase;
+    }
+  } else marca = '';
+  document.documentElement.classList.toggle('rojo', pant === 'golpe' && s.res[s.r] < 0 && ronda(s)?.raton === yo);
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--fondo').trim();
+  const clave = `${pant}/${s.r}`;
+  const corte = red && yo >= 0 && !red.problema && (red.conexion === 'fallo' || red.conexion === 'cortada' ? 'Sin conexión. Volviendo a conectar…' : red.callado ? 'No llega señal del móvil que creó la partida.' : '');
+  const nuevo = P[pant](yo) + (corte ? `<p class="aviso" role="status">${corte}</p>` : '');
+  if (nuevo === html) return;
+  app.innerHTML = html = nuevo;
+  if (clave !== antes) {
+    antes = clave;
+    scrollTo(0, 0);
+    app.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true });
+  }
+  noTeDuermas();
+}
+alCambiar(pinta);
+
+/* ---------- acciones ---------- */
+const abre = (h) => {
+  dlg.innerHTML = `${h}<button class="b dos" data-a="cerrar">Cerrar</button>`;
+  dlg.showModal();
+};
+const ve = (pant) => {
+  ui = { pant, codigo: ui.codigo, error: '' };
+  pinta();
+};
+const A = {
+  inicio: () => ve('inicio'),
+  crear: () => (hayRed() ? ve('crear') : abre('<h2>Aquí solo es una muestra</h2><p>Para jugar, abre el juego en su web.</p>')),
+  unir: () => (hayRed() ? ve('unir') : A.crear()),
+  reglas: () => abre(REGLAS),
+  cerrar: () => dlg.close(),
+  recarga: () => location.reload(),
+  'salir?': () => abre(`<h2>¿Salir de la partida?</h2><p>${red.lleva ? 'La has creado tú: se cerrará para todos.' : s.fase === 'sala' ? 'Podrás volver con el código.' : 'La partida seguirá sin ti y no podrás responder.'}</p><button class="b" data-a="salir">Salir</button>`),
+  salir: () => {
+    dlg.close();
+    ui = { pant: 'inicio', codigo: '', error: '' };
+    history.replaceState(null, '', location.pathname);
+    salir();
+  },
+  enlace: async () => {
+    const url = `${location.origin}${location.pathname}#${red.codigo}`;
+    try {
+      if (navigator.share) return void (await navigator.share({ title: 'Con Queso', text: `Entra en la partida ${red.codigo}`, url }));
+      await navigator.clipboard.writeText(url);
+      ui.copiado = true;
+      pinta();
+    } catch {}
+  },
+  queso: (b) => manda({ t: 'QUESO', i: +b.dataset.i }),
+  'quitar?': (b) => {
+    const j = s.jug.find((x) => x.id === b.dataset.id);
+    if (j) abre(`<h2>¿Quitar a ${e(j.nom)}?</h2><p>Podrá volver a entrar con el código.</p><button class="b" data-a="quitar" data-id="${j.id}">Quitar</button>`);
+  },
+  quitar: (b) => (dlg.close(), manda({ t: 'QUITAR', id: b.dataset.id })),
+  ambiente: () => abre(`<h2>¿Qué preguntas?</h2>${[['Familiar', 'Para todas las edades.'], ['Gamberra', 'Pedos, cacas y muertos ilustres.'], ['Picante', 'Solo para adultos.'], ['De todo un poco', 'Las tres mezcladas. Solo para adultos.']].map(([n, d], i) => `<button class="op" data-a="pon-ambiente" data-i="${i}"><span>${n}<br><small class="suave">${d}</small></span>${s.ambiente === i ? '<b>Elegida</b>' : ''}</button>`).join('')}`),
+  'pon-ambiente': (b) => (dlg.close(), manda({ t: 'AJUSTE', ambiente: +b.dataset.i })),
+  vueltas: () => manda({ t: 'AJUSTE', vueltas: (s.vueltas % 3) + 1 }),
+  empezar: () => manda({ t: 'EMPEZAR', semilla: crypto.getRandomValues(new Uint32Array(1))[0], vistas: lee('vistas', []) }),
+  ver: () => ((ui.ver = true), pinta()),
+  tapar: () => ((ui.ver = false), pinta()),
+  idea: () => ((ui.idea = true), pinta()),
+  cazar: () => manda({ t: 'CAZAR' }),
+  pregunta: () => abre(`<p class="pregunta">${Q[ronda(s).q][2]}</p>`),
+  morder: (b) => {
+    if (ui.mordiendo && Date.now() - ui.mordiendo < 700) return; // un toque doble no muerde dos veces
+    ui.mordiendo = Date.now();
+    if (+b.dataset.i !== ronda(s).verdad) suena('bocado');
+    vibra(40);
+    manda({ t: 'MORDER', r: s.r, i: +b.dataset.i });
+  },
+  plantarse: () => manda({ t: 'PLANTARSE', r: s.r }),
+  verdad: () => ((ui.paso = 'verdad'), pinta()),
+  tabla: () => ((ui.paso = 'tabla'), pinta()),
+  siguiente: () => manda({ t: 'SIGUIENTE', r: s.r }),
+  otra: () => manda({ t: 'OTRA' }),
+  mudo: () => (pon('mudo', !lee('mudo', false)), A.menu()),
+  saltar: () => (dlg.close(), manda({ t: 'SALTAR', r: s.r })),
+  menu: () => {
+    dlg.close();
+    abre(`<h2>Partida ${red.codigo}</h2>${red.lleva && (s.fase === 'ronda' || s.fase === 'caza') ? '<button class="op" data-a="saltar"><span>Saltar esta ronda</span></button>' : ''}<button class="op" data-a="mudo"><span>Sonido</span><b>${lee('mudo', false) ? 'No' : 'Sí'}</b></button><button class="op" data-a="reglas2"><span>Cómo se juega</span></button><button class="op" data-a="salir2"><span>Salir de la partida</span></button>`);
+  },
+  reglas2: () => (dlg.close(), abre(REGLAS)),
+  salir2: () => (dlg.close(), A['salir?']()),
+};
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a]');
+  if (b && !b.disabled) A[b.dataset.a]?.(b);
+});
+document.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const nom = limpiaNombre(document.getElementById('nom').value);
+  const une = ev.target.dataset.f === 'unir';
+  const cod = une ? limpiaCodigo(document.getElementById('cod').value) : '';
+  const falla = (t) => {
+    ui.codigo = cod;
+    pon('nombre', nom);
+    ui.error = t;
+    pinta();
+  };
+  if (une && cod.length < LARGO) return falla(`El código tiene ${LARGO} letras o números.`);
+  if (!nom) return falla('Escribe tu nombre.');
+  pon('nombre', nom);
+  une ? unirse(cod, nom) : crear(nom);
+});
+
+/* ---------- arranque ---------- */
+const delEnlace = limpiaCodigo(decodeURIComponent(location.hash.slice(1)));
+const enlace = delEnlace.length === LARGO ? delEnlace : '';
+if (!vuelve(enlace) && enlace && hayRed()) ui = { pant: 'unir', codigo: enlace, error: '' };
+pinta();
+window.addEventListener('hashchange', () => {
+  const c = limpiaCodigo(location.hash.slice(1));
+  if (!red && c.length === LARGO && hayRed()) {
+    ui = { pant: 'unir', codigo: c, error: '' };
+    pinta();
+  }
+});
