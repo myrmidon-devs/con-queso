@@ -180,6 +180,7 @@ const estrena = (k, ms) => {
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cab = (izq, der = '') => `<header class="cab">${izq}${der}</header>`;
 const volver = () => `<button data-a="inicio">${L('Volver', 'Back')}</button>${engranaje()}`;
+const ojo = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16S8 7.500 16 7.500 29 16 29 16 24 24.500 16 24.500 3 16 3 16Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="16" r="4.200" fill="currentColor"/></svg>';
 const rueda = `<svg class="rueda" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.200 1.500h3.600l.6 2.900 1.900.8 2.500-1.600 2.500 2.500-1.600 2.500.8 1.900 2.900.6v3.600l-2.900.6-.8 1.900 1.600 2.500-2.500 2.500-2.500-1.600-1.900.8-.6 2.900h-3.600l-.6-2.900-1.900-.8-2.500 1.600-2.500-2.500 1.600-2.500-.8-1.900-2.900-.6V11.100l2.900-.6.8-1.900-1.600-2.500 2.500-2.500 2.500 1.600 1.900-.8ZM12 8.200a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" transform="translate(0 -.2)"/></svg>`;
 const engranaje = () => `<button class="ajustes" data-a="menu" aria-label="${L('Ajustes', 'Settings')}">${rueda}</button>`;
 const boton = (a, t, x = '') => `<button class="b" data-a="${a}" ${x}>${t}</button>`;
@@ -219,27 +220,24 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
 
   ronda: (yo) => {
     const p = ronda(s);
-    const [, , texto, verdad, , pistas] = pregunta();
+    const texto = pregunta()[2];
     if (p.raton === yo)
       return `${cabRonda(yo)}<div class="centro"><div class="titulo"><h1 tabindex="-1">${L('Eres el ratón', 'You’re the rat')}</h1>${primerPlano()}</div><p class="pregunta">${texto}</p><p class="suave">${L('Léela en voz alta. Cada queso te dará una respuesta y solo una es verdad.', 'Read it out loud. Each cheese gives you an answer, and only one is true.')}</p></div><div class="pie">${boton('cazar', L('Ya los he oído a todos', 'I’ve heard them all'))}</div>`;
-    const sabe = p.verdad === yo;
-    const k = p.mienten.indexOf(yo);
-    const yoQ = s.jug[yo].queso;
     if (!ui.ver)
       return `${cabRonda(yo)}<div class="centro"><p class="suave">${nombre(p.raton)} ${L('es el ratón', 'is the rat')}</p><p class="pregunta" tabindex="-1">${texto}</p><button class="tapado" data-a="ver">${campana}<b>${ui.visto ? L('Papel tapado', 'Role hidden') : L('Ver mi papel', 'See my role')}</b><span class="suave">${ui.visto ? L('Toca para volver a mirarlo', 'Tap to look again') : L('Que no mire nadie', 'Don’t let anyone peek')}</span></button></div><div class="pie"><p class="estado">${L('Di tu respuesta en voz alta cuando te toque.', 'Say your answer out loud when it’s your turn.')}</p></div>`;
-    const dice = sabe ? verdad : ui.idea ? (k < 2 ? pistas[k] : `<small>${IDEAS()[(k + s.r) % 5]}</small>`) : `<small>${L('Invéntate algo creíble', 'Make up something believable')}</small><button data-a="idea">${L('Dame una idea', 'Give me an idea')}</button>`;
-    return `${cabRonda(yo)}<div class="centro papel"><h1 tabindex="-1">${sabe ? L('Di la verdad', 'Tell the truth') : L('Te toca mentir', 'Time to lie')}</h1><p class="suave">${texto}</p><p class="dice">${dice}</p>${actor(yoQ, !sabe)}<p>${sabe ? L('Que parezca inventado. Si el ratón te muerde, ganas 2 quesitos.', 'Make it sound made up. If the rat bites you, you win 2 wedges.') : L('Que parezca verdad. Si el ratón cae en la ratonera, ganas 1 quesito.', 'Make it sound true. If the rat falls into the trap, you win 1 wedge.')}</p></div><div class="pie"><button class="b tapar" data-a="tapar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16S8 7.500 16 7.500 29 16 29 16 24 24.500 16 24.500 3 16 3 16Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="16" r="4.200" fill="currentColor"/><path d="M6 27L26 5" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg>${L('Tapar mi papel', 'Hide my role')}</button></div>`;
+    return papel(yo);
   },
 
   caza: (yo) => {
     const p = ronda(s);
     const n = s.comidos.length;
     const soy = p.raton === yo;
+    if (ui.ver && !soy && s.fase === 'caza') return papel(yo);
     const cols = s.jug.length > 5 ? 3 : 2;
     const izq = (i) => (i - (i > p.raton ? 1 : 0)) % cols === cols - 1;
     const rejilla = s.jug.map((j, i) => (i === p.raton ? '' : s.comidos.includes(i) ? `<div class="comido ${estrena(`m${s.r}/${i}`, 2400) ? 'nuevo' : ''}">${mordido(j.queso, s.comidos.indexOf(i) + s.r, izq(i), idioma)}<span>${e(j.nom)}<b class="oculto">${L(', mentía', ', a liar')}</b></span></div>` : ui.acecha === i ? `<div class="nuevo">${acecho(j.queso, izq(i))}<span>${e(j.nom)}</span></div>` : soy ? `<button data-a="morder" data-i="${i}">${queso(j.queso)}<span>${e(j.nom)}</span></button>` : `<div class="${i === yo ? 'mio' : ''}">${queso(j.queso)}<span>${e(j.nom)}</span></div>`)).join('');
-    return `${cabRonda(yo)}<div><h2 tabindex="-1">${soy ? L('¿Quién miente?', 'Who’s lying?') : `${nombre(p.raton)} ${L('está eligiendo', 'is choosing')}`}</h2>${marcador(n, pleno(s), soy)}${soy ? `<p class="suave" style="margin-top:10px">${L('Toca a quien creas que se lo ha inventado.', 'Tap whoever you think made it up.')}</p>` : ''}</div>
-<div class="quesos elige ${s.jug.length > 8 ? 'tres prietos' : s.jug.length > 5 ? 'tres' : 'dos'}">${rejilla}</div><div class="pie fija ${n && estrena(`m${s.r}/${s.comidos.at(-1)}`, 2400) ? 'luego' : ''}">${soy ? `${boton('plantarse', n ? L(`Me planto con ${n}`, `Stop with ${n}`) : L('Muerde al menos a uno', 'Bite at least one'), n ? '' : 'disabled')}<button class="t" data-a="pregunta">${L('Releer la pregunta', 'Read the question again')}</button>` : ''}</div>`;
+    return `${cabRonda(yo)}<div><h2 tabindex="-1">${soy ? L('¿Quién miente?', 'Who’s lying?') : `${nombre(p.raton)} ${L('está eligiendo', 'is choosing')}`}</h2>${soy ? '' : `<p class="pregunta chica">${pregunta()[2]}</p>`}${marcador(n, pleno(s), soy)}${soy ? `<p class="suave" style="margin-top:10px">${L('Toca a quien creas que se lo ha inventado.', 'Tap whoever you think made it up.')}</p>` : ''}</div>
+<div class="quesos elige ${s.jug.length > 8 ? 'tres prietos' : s.jug.length > 5 ? 'tres' : 'dos'}">${rejilla}</div><div class="pie fija ${soy && n && estrena(`m${s.r}/${s.comidos.at(-1)}`, 2400) ? 'luego' : ''}">${soy ? `${boton('plantarse', n ? L(`Me planto con ${n}`, `Stop with ${n}`) : L('Muerde al menos a uno', 'Bite at least one'), n ? '' : 'disabled')}<button class="t" data-a="pregunta">${L('Releer la pregunta', 'Read the question again')}</button>` : s.fase === 'caza' ? `<button class="b crema mira-papel" data-a="ver">${ojo}${L('Ver mi papel', 'See my role')}</button>` : ''}</div>`;
   },
 
   golpe: (yo) => {
@@ -290,6 +288,16 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
 <div class="pie">${red.lleva ? boton('otra', L('Otra partida', 'Play again')) : `<p class="estado">${e(s.jug.find((j) => j.id === s.dueno)?.nom ?? '')} ${L('puede empezar otra.', 'can start another.')}</p>`}<button class="t" data-a="salir?">${L('Salir', 'Leave')}</button></div></div>
 <div class="telon iz"></div><div class="telon de"></div><div class="bamba"></div>${confeti}</section>`;
   },
+};
+/** El papel secreto, destapado. Se puede mirar antes de hablar y también mientras el ratón elige. */
+const papel = (yo) => {
+  const p = ronda(s);
+  const [, , texto, verdad, , pistas] = pregunta();
+  const sabe = p.verdad === yo;
+  const k = p.mienten.indexOf(yo);
+  const yoQ = s.jug[yo].queso;
+  const dice = sabe ? verdad : ui.idea ? (k < 2 ? pistas[k] : `<small>${IDEAS()[(k + s.r) % 5]}</small>`) : `<small>${L('Invéntate algo creíble', 'Make up something believable')}</small><button data-a="idea">${L('Dame una idea', 'Give me an idea')}</button>`;
+  return `${cabRonda(yo)}<div class="centro papel"><h1 tabindex="-1">${sabe ? L('Di la verdad', 'Tell the truth') : L('Te toca mentir', 'Time to lie')}</h1><p class="suave">${texto}</p><p class="dice">${dice}</p>${actor(yoQ, !sabe)}<p>${sabe ? L('Que parezca inventado. Si el ratón te muerde, ganas 2 quesitos.', 'Make it sound made up. If the rat bites you, you win 2 wedges.') : L('Que parezca verdad. Si el ratón cae en la ratonera, ganas 1 quesito.', 'Make it sound true. If the rat falls into the trap, you win 1 wedge.')}</p></div><div class="pie"><button class="b tapar" data-a="tapar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16S8 7.500 16 7.500 29 16 29 16 24 24.500 16 24.500 3 16 3 16Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="16" r="4.200" fill="currentColor"/><path d="M6 27L26 5" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg>${L('Tapar mi papel', 'Hide my role')}</button></div>`;
 };
 /** Lo ganado en la ronda. La ficha nueva y el número cambian al acabar el bocado, para no chivar el resultado. */
 const marcador = (n, max, soy) => {
@@ -350,7 +358,7 @@ function pinta() {
         const nueva = marca !== '';
         const deCaza = marca === `caza/${s.r}`;
         marca = m;
-        ui = { ...ui, ver: false, visto: false, idea: false, paso: 'golpe', acecha: null, hasta: 0 };
+        ui = { ...ui, ver: false, visto: false, idea: s.fase === 'caza' && ui.idea, paso: 'golpe', acecha: null, hasta: 0 };
         dlg.close();
         if (s.fase === 'ronda' || s.fase === 'sala') visto.clear();
         // El último bocado se ve antes de saber cómo acaba la ronda.
@@ -411,6 +419,7 @@ function tono(pant, yo) {
   if (pant === 'verdad' || (pant === 'golpe' && s.res[s.r] === null)) return 'verdad';
   if (pant === 'golpe' && s.res[s.r] < 0) return raton ? 'clac' : p.verdad === yo ? 'premio' : 'trola';
   if (pant === 'ronda') return raton ? 'raton' : ui.ver ? 'papel' : 'base';
+  if (pant === 'caza' && ui.ver && !raton && s.fase === 'caza') return 'papel';
   if (pant === 'tabla') return 'base';
   return raton ? 'raton' : 'mira';
 }

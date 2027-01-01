@@ -107,8 +107,8 @@ input.codigo { letter-spacing: .22em; text-transform: uppercase; }
 .pregunta { font-size: clamp(28px, 8.4vw, 36px); font-weight: 800; line-height: 1.1; letter-spacing: -.01em; text-wrap: balance; }
 .tapado { position: relative; display: grid; justify-items: center; gap: 4px; width: 100%; padding: 26px 20px 24px; border-radius: 22px; background: var(--claro); }
 .quesera { width: 74%; max-height: 25vh; overflow: visible; }
-.tapar { display: flex; align-items: center; justify-content: center; gap: 12px; }
-.tapar svg { width: 30px; height: 30px; }
+.tapar, .mira-papel { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.tapar svg, .mira-papel svg { width: 30px; height: 30px; }
 .tapado b { font-size: 25px; font-weight: 800; margin-top: 10px; }
 .papel { display: grid; gap: 14px; }
 .papel h1 { font-size: clamp(38px, 12vw, 50px); }
@@ -350,3 +350,5 @@ dialog > div > * + * { margin-top: 14px; }
   .publico.muchos { flex-wrap: nowrap; gap: 3px; }
   .publico.muchos > div { flex: 1 1 0; font-size: 13px; }
 }
+.pregunta.chica { margin-top: 8px; font-size: 21px; line-height: 1.2; letter-spacing: 0; color: var(--queso); }
+@media (max-height: 700px) { .pregunta.chica { font-size: 18px; margin-top: 4px; } }
