@@ -62,8 +62,8 @@ test('la sala: nombres repetidos, quesos ocupados, aforo y permisos', () => {
   let s = aplica(mesa(3), { t: 'ENTRAR', nom: 'j1' }, 'x');
   assert.equal(s.jug[3].nom, 'j1 2');
   assert.equal(aplica(s, { t: 'QUESO', i: s.jug[0].queso }, 'x'), s);
-  s = mesa(8);
-  assert.equal(new Set(s.jug.map((j) => j.queso)).size, 8);
+  s = mesa(10);
+  assert.equal(new Set(s.jug.map((j) => j.queso)).size, 10);
   assert.equal(aplica(s, { t: 'ENTRAR', nom: 'Nueve' }, 'j9'), s);
   assert.equal(aplica(s, { t: 'EMPEZAR', semilla: 1 }, 'j3'), s);
   const sin = aplica(aplica(aplica(aplica(inicial(), { t: 'CREAR', nom: 'A' }, 'a'), { t: 'ENTRAR', nom: 'B' }, 'b'), { t: 'ENTRAR', nom: 'C' }, 'c'), { t: 'ENTRAR', nom: 'D' }, 'd');

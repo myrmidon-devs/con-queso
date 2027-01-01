@@ -58,6 +58,8 @@ input.codigo { letter-spacing: .22em; text-transform: uppercase; }
 .pie.fija { position: sticky; bottom: 0; margin-inline: -22px; margin-bottom: calc(-1 * max(20px, env(safe-area-inset-bottom))); padding: 26px 22px max(20px, env(safe-area-inset-bottom)); background: linear-gradient(#0000, var(--fondo) 24px); pointer-events: none; }
 .pie.fija .b { pointer-events: auto; }
 .quesos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; }
+.quesos.todos { grid-template-columns: repeat(5, 1fr); gap: 14px 6px; }
+.quesos.todos > * { min-height: 72px; font-size: 15px; }
 .quesos.tres { grid-template-columns: repeat(3, 1fr); gap: 20px 12px; }
 .quesos.dos { grid-template-columns: repeat(2, 1fr); gap: 22px 24px; }
 .quesos > * { display: grid; justify-items: center; align-content: end; gap: 4px; min-height: 84px; font-size: 16px; line-height: 1.15; text-align: center; border-radius: 10px; position: relative; }
@@ -130,6 +132,8 @@ input.codigo { letter-spacing: .22em; text-transform: uppercase; }
 .tabla li { display: grid; grid-template-columns: 58px 1fr auto 44px; align-items: center; gap: 12px; min-height: 60px; border-top: 1px solid var(--claro); font-size: 21px; }
 .tabla li:first-child { border: 0; }
 .tabla .mio { font-weight: 800; color: var(--queso); }
+.tabla.larga li { min-height: 50px; grid-template-columns: 48px 1fr auto 44px; font-size: 19px; }
+.tabla.larga b { font-size: 24px; }
 .tabla i { font-style: normal; font-size: 18px; font-weight: 800; color: #5c3c00; padding: 3px 11px; border-radius: 99px; background: #ffd866; }
 .tabla i:empty { display: none; }
 .tabla b { grid-column: 4; font-weight: 800; font-size: 28px; text-align: right; color: var(--blanco); }
@@ -329,4 +333,20 @@ dialog > div > * + * { margin-top: 14px; }
   .hoja.sube .paseo { animation: pasea .75s .22s cubic-bezier(.2, .8, .3, 1) both; }
   @keyframes sube { from { transform: translateY(100%); } }
   @keyframes pasea { from { transform: translateX(300px); } }
+}
+/* Mesas de nueve y diez */
+.publico.muchos { flex-wrap: wrap; margin-inline: 0; gap: 8px 4px; }
+.publico.muchos > div { flex: 0 1 23%; }
+.publico.muchos .queso { max-height: 38px; }
+.fila .codigo-grande { flex: 1; font-size: min(60px, 14.5vw); }
+.fila .invita { flex: none; }
+@media (max-height: 760px) {
+  .quesos.prietos { gap: 6px 10px; }
+  .quesos.prietos > * { min-height: 0; padding: 2px; gap: 1px; }
+  .quesos.prietos .queso { max-height: 58px; }
+  .tabla.larga li { min-height: 40px; grid-template-columns: 40px 1fr auto 36px; font-size: 18px; }
+  .tabla.larga .queso { max-height: 32px; }
+  .tabla.larga i { padding: 1px 9px; font-size: 16px; }
+  .publico.muchos { flex-wrap: nowrap; gap: 3px; }
+  .publico.muchos > div { flex: 1 1 0; font-size: 13px; }
 }

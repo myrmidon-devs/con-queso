@@ -2,10 +2,10 @@ import { GUINO, PREGUNTAS } from './banco.js';
 
 /** Reglas del juego. Funciones puras: entra un estado y una acción, sale otro estado. */
 export const MIN = 4;
-export const MAX = 8;
-export const VERSION = 4;
+export const MAX = 10;
+export const VERSION = 5;
 export const AMBIENTES = ['Familiar', 'Gamberra', 'Picante', 'De todo un poco'];
-export const QUESOS = ['Manchego', 'Cabrales', 'Tetilla', 'Emmental', 'Edam', 'Brie', 'Mimolette', 'Burrata'];
+export const QUESOS = ['Manchego', 'Cabrales', 'Tetilla', 'Emmental', 'Edam', 'Brie', 'Mimolette', 'Burrata', 'Murcia al vino', 'Rulo de cabra'];
 /** Vueltas para que salgan entre 7 y 12 rondas. Vale mientras quien crea la partida no elija otra cosa. */
 export const recomienda = (n) => (n <= 4 ? 3 : n <= 6 ? 2 : 1);
 export const vueltasDe = (s) => s.vueltas ?? recomienda(s.jug.length);

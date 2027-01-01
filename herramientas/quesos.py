@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera src/quesos.js: los ocho quesos, planos, sin contorno y con la misma luz (desde la izquierda)."""
+"""Genera src/quesos.js: los diez quesos, planos, sin contorno y con la misma luz (desde la izquierda)."""
 import math,json,pathlib
 _n=[0]
 def S(d,f,x=''): return f'<path d="{d}" fill="{f}"{" "+x if x else ""}/>'
@@ -44,7 +44,14 @@ def mimolette():
 def burrata():
     d='M-18 -56C-60 -44 -118 -14 -120 36C-122 86 -70 102 0 102C70 102 122 86 120 36C118 -14 60 -44 18 -56Z';mo='M-18 -54C-34 -82 -42 -100 -28 -108C-14 -113 -10 -98 0 -98C10 -98 14 -114 30 -108C44 -100 34 -80 18 -54Z'
     return F(mo,'#e9e2d2')+F(d,'#fbf8ef',S('M50 -60C96 0 84 66 -20 110H150V-60Z','#ebe4d5')+L('M-12 -50C-28 -32 -38 -18 -42 2M10 -50C24 -34 34 -20 40 0','#d9d0bd',4))+S('M-22 -60Q0 -48 22 -60L20 -48Q0 -36 -20 -48Z','#5f8250')+S('M22 -56C46 -92 90 -100 118 -82C110 -52 68 -36 22 -56Z','#5f8250')+L('M30 -58C58 -64 84 -72 106 -80','#86a676',3)
-Q=[manchego,cabrales,tetilla,emmental,edam,brie,mimolette,burrata]
+def murcia():
+    return rueda(92,112,38,-54,'#84305a','#561b39','#9c4570','#b0608a','#fdf9ee','#ece3cf','#84305a',ojos=(ojos(-1,'#d9cdb2'),ojos(1,'#e9dfc8')))
+def rulo():
+    cu='M-112 -50H52V90H-112C-146 84 -146 -44 -112 -50Z'
+    motas=''.join(E(x,y,a,a*.7,c) for x,y,a,c in((-96,-20,7,'#8b9296'),(-62,18,8,'#8b9296'),(-30,-26,6,'#8b9296'),(-84,58,6,'#3c4347'),(-20,56,8,'#3c4347'),(-118,24,6,'#3c4347'),(-46,-4,4,'#3c4347'),(4,8,6,'#8b9296')))
+    cara=lambda x:E(x,20,40,70,'#4b5256')+E(x,20,33,62,'#eadfc4')+E(x,20,25,52,'#fdfaf1')
+    return F(cu,'#697175',S('M-150 48Q-60 62 60 50V100H-150Z','#4b5256')+S('M-122 -42H50V-30H-130Z','#9aa1a4')+motas)+cara(48)+S('M104 -50H114V90H104Z','#4b5256')+E(104,20,32,70,'#697175')+cara(112).replace('rx="40"','rx="32"').replace('rx="33"','rx="26"').replace('rx="25"','rx="19"')
+Q=[manchego,cabrales,tetilla,emmental,edam,brie,mimolette,burrata,murcia,rulo]
 if __name__=='__main__':
     o=[q() for q in Q]
     pathlib.Path(__file__).resolve().parent.parent.joinpath('src/quesos.js').write_text('// Generado por herramientas/quesos.py\nexport const QUESOS = '+json.dumps(o,ensure_ascii=False,indent=1)+';\n')

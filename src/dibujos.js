@@ -51,7 +51,7 @@ export const trio = (qs, sabe) => `<svg class="arte" viewBox="0 0 390 250" aria-
 }).join('')}</svg>`;
 export const podio = (qs) => `<svg class="arte" viewBox="0 0 390 250" aria-hidden="true"><path d="M30 178H142V250H30Z" fill="#7da843"/><path d="M248 200H360V250H248Z" fill="#7da843"/><path d="M136 132H254V250H136Z" fill="#8fbb50"/><g font-family="Gabarito,sans-serif" font-weight="800" font-size="40" text-anchor="middle" fill="#17392c"><text x="195" y="192">1</text><text x="83" y="228">2</text><text x="304" y="240">3</text></g>${en(qs[1], 32, 100, 106)}${en(qs[2], 252, 122, 104)}${en(qs[0], 122, 24, 146)}</svg>`;
 
-const MIGAS = ['#f0dba3', '#ece4cd', '#efc569', '#f4bd37', '#fae6ac', '#fbe5a4', '#e88a35', '#fbf8ef'];
+const MIGAS = ['#f0dba3', '#ece4cd', '#efc569', '#f4bd37', '#fae6ac', '#fbe5a4', '#e88a35', '#fbf8ef', '#fdf9ee', '#eadfc4'];
 const GRITOS = { es: ['¡Trola!', '¡Mentira!', '¡Bola!', '¡Cuento!'], en: ['Liar!', 'Fib!', 'Porky!', 'Nonsense!'] };
 /** En la última columna el ratón entra por la izquierda, para que quepa. */
 const ESPEJO = ['<g transform="translate(300 0) scale(-1 1)">', '</g>'];

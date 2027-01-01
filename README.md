@@ -1,6 +1,6 @@
 # Con Queso
 
-Juego de fiesta para 4 a 8 personas, cada una con su móvil. En cada ronda uno es el ratón: lee una pregunta rara y escucha una respuesta de cada queso. Solo uno sabe la verdad y los demás mienten. El ratón se come las mentiras y se planta antes de morder la verdad. JavaScript sin dependencias, sin backend ni cuentas.
+Juego de fiesta para 4 a 10 personas, cada una con su móvil. En cada ronda uno es el ratón: lee una pregunta rara y escucha una respuesta de cada queso. Solo uno sabe la verdad y los demás mienten. El ratón se come las mentiras y se planta antes de morder la verdad. JavaScript sin dependencias, sin backend ni cuentas.
 
 ## Ponerlo en marcha
 

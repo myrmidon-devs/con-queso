@@ -61,7 +61,7 @@ function altavoz() {
     return null;
   }
 }
-/** La música solo suena en la portada y en el móvil que lleva la partida: ocho a la vez serían un lío. */
+/** La música solo suena en la portada y en el móvil que lleva la partida: diez a la vez serían un lío. */
 let bucle = null;
 async function musica() {
   if (!ac || !bus) return;
@@ -205,8 +205,8 @@ const P = {
     const lejos = (id) => d && id !== red.yo && Date.now() - (red.visto[id] ?? 0) > 20000;
     return `${cab(`<button data-a="salir?">${L('Salir', 'Leave')}</button>`, `<span class="juntos"><button data-a="reglas">${L('Cómo se juega', 'How to play')}</button>${engranaje()}</span>`)}
 <div><p class="suave">${L('Código para entrar', 'Code to join')}</p><div class="fila"><p class="codigo-grande" aria-label="${[...red.codigo].join(' ')}">${red.codigo}</p><button class="invita" data-a="enlace" aria-label="${L('Invitar con un enlace', 'Invite with a link')}">${ui.copiado ? L('Copiado', 'Copied') : L('Invitar', 'Invite')}</button></div></div>
-<div><h2 tabindex="-1" style="font-size:22px">${s.jug.length} ${L('en la mesa', 'at the table')}</h2>${s.jug.length < 8 ? `<p class="suave">${L('Toca un queso libre para cambiarte.', 'Tap a free cheese to switch.')}</p>` : ''}</div>
-<div class="quesos">${QUESOS.map((q, i) => {
+<div><h2 tabindex="-1" style="font-size:22px">${s.jug.length} ${L('en la mesa', 'at the table')}</h2>${s.jug.length < QUESOS.length ? `<p class="suave">${L('Toca un queso libre para cambiarte.', 'Tap a free cheese to switch.')}</p>` : ''}</div>
+<div class="quesos todos">${QUESOS.map((q, i) => {
       const j = s.jug.find((x) => x.queso === i);
       if (!j) return `<button class="libre" data-a="queso" data-i="${i}" aria-label="${L('Cambiarme a', 'Switch to')} ${q}">${queso(i)}<span>${q}</span></button>`;
       const quita = d && j.id !== red.yo;
@@ -239,7 +239,7 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
     const izq = (i) => (i - (i > p.raton ? 1 : 0)) % cols === cols - 1;
     const rejilla = s.jug.map((j, i) => (i === p.raton ? '' : s.comidos.includes(i) ? `<div class="comido ${estrena(`m${s.r}/${i}`, 2400) ? 'nuevo' : ''}">${mordido(j.queso, s.comidos.indexOf(i) + s.r, izq(i), idioma)}<span>${e(j.nom)}<b class="oculto">${L(', mentía', ', a liar')}</b></span></div>` : ui.acecha === i ? `<div class="nuevo">${acecho(j.queso, izq(i))}<span>${e(j.nom)}</span></div>` : soy ? `<button data-a="morder" data-i="${i}">${queso(j.queso)}<span>${e(j.nom)}</span></button>` : `<div class="${i === yo ? 'mio' : ''}">${queso(j.queso)}<span>${e(j.nom)}</span></div>`)).join('');
     return `${cabRonda(yo)}<div><h2 tabindex="-1">${soy ? L('¿Quién miente?', 'Who’s lying?') : `${nombre(p.raton)} ${L('está eligiendo', 'is choosing')}`}</h2>${marcador(n, pleno(s), soy)}${soy ? `<p class="suave" style="margin-top:10px">${L('Toca a quien creas que se lo ha inventado.', 'Tap whoever you think made it up.')}</p>` : ''}</div>
-<div class="quesos elige ${s.jug.length > 5 ? 'tres' : 'dos'}">${rejilla}</div><div class="pie fija ${n && estrena(`m${s.r}/${s.comidos.at(-1)}`, 2400) ? 'luego' : ''}">${soy ? `${boton('plantarse', n ? L(`Me planto con ${n}`, `Stop with ${n}`) : L('Muerde al menos a uno', 'Bite at least one'), n ? '' : 'disabled')}<button class="t" data-a="pregunta">${L('Releer la pregunta', 'Read the question again')}</button>` : ''}</div>`;
+<div class="quesos elige ${s.jug.length > 8 ? 'tres prietos' : s.jug.length > 5 ? 'tres' : 'dos'}">${rejilla}</div><div class="pie fija ${n && estrena(`m${s.r}/${s.comidos.at(-1)}`, 2400) ? 'luego' : ''}">${soy ? `${boton('plantarse', n ? L(`Me planto con ${n}`, `Stop with ${n}`) : L('Muerde al menos a uno', 'Bite at least one'), n ? '' : 'disabled')}<button class="t" data-a="pregunta">${L('Releer la pregunta', 'Read the question again')}</button>` : ''}</div>`;
   },
 
   golpe: (yo) => {
@@ -286,7 +286,7 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
     return `<section class="gala ${estrena('gala', 7500) ? 'abre' : ''}"><div class="foco u"></div><div class="foco w"></div><div class="escena">
 <p class="intriga">${L('Y el gran queso es…', 'And the big cheese is…')}</p><h1 tabindex="-1" aria-label="${e(titulo)}" style="--n:${Math.max(5, titulo.length)}">${[...titulo].map((l, k) => `<span aria-hidden="true" style="--k:${k}">${l === ' ' ? '&nbsp;' : e(l)}</span>`).join('')}</h1><p class="total">${quesitos(uno.x)}</p>
 <div class="podio">${plaza(dos, 2)}${plaza(uno, 1)}${plaza(tres, 3)}</div>
-<div class="publico">${resto.map((g) => `<div class="${g.i === yo ? 'mio' : ''}">${queso(s.jug[g.i].queso)}<span>${nombre(g.i)}</span><em>${g.x}</em></div>`).join('')}</div>
+<div class="publico ${resto.length > 5 ? 'muchos' : ''}">${resto.map((g) => `<div class="${g.i === yo ? 'mio' : ''}">${queso(s.jug[g.i].queso)}<span>${nombre(g.i)}</span><em>${g.x}</em></div>`).join('')}</div>
 <div class="pie">${red.lleva ? boton('otra', L('Otra partida', 'Play again')) : `<p class="estado">${e(s.jug.find((j) => j.id === s.dueno)?.nom ?? '')} ${L('puede empezar otra.', 'can start another.')}</p>`}<button class="t" data-a="salir?">${L('Salir', 'Leave')}</button></div></div>
 <div class="telon iz"></div><div class="telon de"></div><div class="bamba"></div>${confeti}</section>`;
   },
@@ -298,12 +298,12 @@ const marcador = (n, max, soy) => {
 };
 const filas = (yo, d) => {
   const t = totales(s);
-  return `<ol class="tabla">${t.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).map(([x, i]) => `<li class="${i === yo ? 'mio' : ''}">${queso(s.jug[i].queso)}<span>${nombre(i)}</span><i>${d?.[i] ? `+${d[i]}` : ''}</i><b>${x}</b></li>`).join('')}</ol>`;
+  return `<ol class="tabla ${t.length > 8 ? 'larga' : ''}">${t.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).map(([x, i]) => `<li class="${i === yo ? 'mio' : ''}">${queso(s.jug[i].queso)}<span>${nombre(i)}</span><i>${d?.[i] ? `+${d[i]}` : ''}</i><b>${x}</b></li>`).join('')}</ol>`;
 };
 const IDEAS = () => L(['Di algo aburrido: lo aburrido cuela.', 'Añade un número exacto, como «desde 1974».', 'Duda un poco, como si te diera vergüenza.', 'Copia el estilo de otra respuesta y cámbiale un detalle.', 'Di algo que suene demasiado tonto para ser inventado.'], ['Say something boring: boring sounds true.', 'Add an exact number, like “since 1974”.', 'Hesitate a little, as if you’re embarrassed.', 'Copy the style of another answer and change one detail.', 'Say something too silly to be made up.']);
 const PROBLEMAS = () => ({
   empezada: L(['Ya han empezado', 'Pide que te esperen para la próxima partida.'], ['They’ve already started', 'Ask them to wait for you next game.']),
-  llena: L(['No cabe nadie más', 'En una partida entran ocho como máximo.'], ['The table is full', 'Eight people at most can play.']),
+  llena: L(['No cabe nadie más', 'En una partida entran diez como máximo.'], ['The table is full', 'Ten people at most can play.']),
   fuera: L(['Ya no estás en la partida', 'Puedes volver a entrar con el código si no ha empezado.'], ['You’re no longer in the game', 'You can join again with the code if it hasn’t started.']),
   cerrada: L(['La partida se ha cerrado', 'Quien la creó ha salido.'], ['The game has closed', 'The person who started it has left.']),
   nadie: L(['No encuentro esa partida', 'Revisa el código. El móvil que la creó tiene que seguir con el juego abierto.'], ['I can’t find that game', 'Check the code. The phone that started it must keep the game open.']),
