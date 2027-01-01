@@ -280,15 +280,17 @@ ${d ? `<section class="elige-uno ${s.ambiente === null ? 'falta' : ''}"><h2 id="
     const ganan = orden.filter((g) => g.puesto === 1);
     const [uno, dos, tres, ...resto] = orden;
     const titulo = ganan.length > 1 ? L('¡Empate!', 'It’s a tie!') : s.jug[uno.i].nom;
-    const plaza = (g, k) => `<div class="plaza p${k} alto${g.puesto} ${g.i === yo ? 'mio' : ''}"><div class="sale">${g.puesto === 1 ? corona : ''}${queso(s.jug[g.i].queso)}</div><div class="cajon"><b>${g.puesto}</b><span>${nombre(g.i)}</span><em>${g.x}</em></div></div>`;
+    const plaza = (g, k) => `<div class="plaza p${k} alto${g.puesto} ${g.i === yo ? 'mio' : ''}"><div class="sale" style="--hueco-pie:${(108 - PIE[s.jug[g.i].queso]) / 3}">${g.puesto === 1 ? corona : ''}${queso(s.jug[g.i].queso)}</div><div class="cajon"><b>${g.puesto}</b><span>${nombre(g.i)}</span><em>${g.x}</em></div></div>`;
     return `<section class="gala ${estrena('gala', 7500) ? 'abre' : ''}"><div class="foco u"></div><div class="foco w"></div><div class="escena">
 <p class="intriga">${L('Y el gran queso es…', 'And the big cheese is…')}</p><h1 tabindex="-1" aria-label="${e(titulo)}" style="--n:${Math.max(5, titulo.length)}">${[...titulo].map((l, k) => `<span aria-hidden="true" style="--k:${k}">${l === ' ' ? '&nbsp;' : e(l)}</span>`).join('')}</h1><p class="total">${quesitos(uno.x)}</p>
 <div class="podio">${plaza(dos, 2)}${plaza(uno, 1)}${plaza(tres, 3)}</div>
-<div class="publico ${resto.length > 5 ? 'muchos' : ''}">${resto.map((g) => `<div class="${g.i === yo ? 'mio' : ''}">${queso(s.jug[g.i].queso)}<span>${nombre(g.i)}</span><em>${g.x}</em></div>`).join('')}</div>
+<div class="publico ${resto.length > 3 ? 'muchos' : ''}">${resto.map((g) => `<div class="${g.i === yo ? 'mio' : ''} ${s.jug[g.i].nom.length > 10 ? 'estrecho' : ''}">${queso(s.jug[g.i].queso)}<span>${nombre(g.i)}</span><em>${g.x}</em></div>`).join('')}</div>
 <div class="pie">${red.lleva ? boton('otra', L('Otra partida', 'Play again')) : `<p class="estado">${e(s.jug.find((j) => j.id === s.dueno)?.nom ?? '')} ${L('puede empezar otra.', 'can start another.')}</p>`}<button class="t" data-a="salir?">${L('Salir', 'Leave')}</button></div></div>
 <div class="telon iz"></div><div class="telon de"></div><div class="bamba"></div>${confeti}</section>`;
   },
 };
+/** Hasta dónde llega cada queso en su dibujo, para que en el podio se apoye y no flote. */
+const PIE = [77, 98, 106, 104, 106, 64, 92, 102, 70, 90];
 /** El papel secreto, destapado. Se puede mirar antes de hablar y también mientras el ratón elige. */
 const papel = (yo) => {
   const p = ronda(s);
